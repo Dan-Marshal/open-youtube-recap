@@ -650,7 +650,7 @@
     let authorsSortMode = 'hours';
     let authorsExcludeShorts = true;
     let posterThemeIdx = 0;
-    let quizAnswered = false;
+    let quizPickedName = null;
     let lastRecapCtx = null;
     let lastRawItems = null;
 
@@ -1505,7 +1505,7 @@
       const quizWinner = topRegHours[0] || topAllHours[0] || null;
       const quizPool = topRegHours.length >= 4 ? topRegHours.slice(0, 4) : topAllHours.slice(0, 4);
       const quizOptions = [...quizPool].sort(() => Math.random() - 0.5);
-      quizAnswered = false;
+      quizPickedName = null;
 
       // Most rewatched
       const topVideoEntry = Object.entries(videoCounts).sort((a, b) => b[1] - a[1])[0];
@@ -1618,6 +1618,42 @@
       updateAutoplayBtn();
       renderSlide();
       loadChannelAvatars(channelsToFetch, runId);
+    }
+
+    function buildQuizInnerHtml() {
+      const c = lastRecapCtx;
+      const winnerName = c.quizWinner?.name || '';
+      const answered = quizPickedName !== null;
+      const feedbackText = !answered
+        ? ''
+        : (quizPickedName === winnerName ? t('s2Right') : t('s2Wrong', { name: winnerName }));
+
+      return `
+        <div class="anim-rise p-kicker text-[#C8FF2E]" style="--d:30ms">${t('s2Kicker')}</div>
+        <div class="my-auto space-y-[4cqw]">
+          <div class="space-y-[1.8cqw]">
+            <div class="anim-rise p-h1" style="--d:80ms">${t('s2Title')}</div>
+            <div class="anim-rise p-sub" style="--d:140ms">${t('s2Sub')}</div>
+          </div>
+          <div class="space-y-[2.4cqw]" data-interactive="true">
+            ${c.quizOptions.map((ch, idx) => {
+              let extraCls = '';
+              let badge = '?';
+              if (answered) {
+                if (ch.name === winnerName) { extraCls = 'is-right'; badge = '✓'; }
+                else if (ch.name === quizPickedName) { extraCls = 'is-wrong'; badge = '✕'; }
+              }
+              return `
+                <button type="button" class="quiz-opt anim-rise ${extraCls}" data-quiz-name="${escapeHtml(ch.name)}" style="--d:${190 + idx * 65}ms">
+                  <span class="truncate">${escapeHtml(ch.name)}</span>
+                  <span class="opacity-60 font-mono-ui" style="font-size:3cqw;">${badge}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div id="quiz-feedback" class="min-h-[6cqw] font-display font-bold text-[#C8FF2E]" style="font-size:3.8cqw;">${escapeHtml(feedbackText)}</div>
+        </div>
+      `;
     }
 
     // ==================== SLIDE BUILDERS ====================
@@ -1837,24 +1873,7 @@
             <div class="drift-orb" style="width:65cqw;height:65cqw;bottom:-20cqw;left:-18cqw;background:#6C4BFF;opacity:.25;filter:blur(30px);"></div>
             <div class="drift-orb" style="width:45cqw;height:45cqw;top:12cqw;right:-15cqw;background:#C8FF2E;opacity:.14;filter:blur(26px);"></div>
           `,
-          html: `
-            <div class="anim-rise p-kicker text-[#C8FF2E]" style="--d:30ms">${t('s2Kicker')}</div>
-            <div class="my-auto space-y-[4cqw]">
-              <div class="space-y-[1.8cqw]">
-                <div class="anim-rise p-h1" style="--d:80ms">${t('s2Title')}</div>
-                <div class="anim-rise p-sub" style="--d:140ms">${t('s2Sub')}</div>
-              </div>
-              <div class="space-y-[2.4cqw]" data-interactive="true">
-                ${c.quizOptions.map((ch, idx) => `
-                  <button type="button" class="quiz-opt anim-rise" data-quiz-name="${escapeHtml(ch.name)}" style="--d:${190 + idx * 65}ms">
-                    <span class="truncate">${escapeHtml(ch.name)}</span>
-                    <span class="opacity-60 font-mono-ui" style="font-size:3cqw;">?</span>
-                  </button>
-                `).join('')}
-              </div>
-              <div id="quiz-feedback" class="min-h-[6cqw] font-display font-bold text-[#C8FF2E]" style="font-size:3.8cqw;"></div>
-            </div>
-          `
+          html: buildQuizInnerHtml()
         },
 
         // 3. TOP 5 CREATORS
@@ -2080,7 +2099,7 @@
         const dt = now - lastTickTs;
         lastTickTs = now;
         const curSlideObj = slides[currentSlide];
-        const waitingOnQuiz = curSlideObj?.isQuizSlide && !quizAnswered;
+        const waitingOnQuiz = curSlideObj?.isQuizSlide && quizPickedName === null;
         const isLast = currentSlide === slides.length - 1;
         if (!isAutoplayPaused && !isHolding && !waitingOnQuiz && !isLast) {
           slideElapsedMs += dt;
@@ -2103,9 +2122,8 @@
       storyCard.querySelectorAll('[data-quiz-name]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (quizAnswered) return;
-          quizAnswered = true;
-          const picked = btn.dataset.quizName;
+          if (quizPickedName !== null) return;
+          quizPickedName = btn.dataset.quizName;
           const winnerName = lastRecapCtx.quizWinner?.name || '';
           const fb = document.getElementById('quiz-feedback');
           storyCard.querySelectorAll('[data-quiz-name]').forEach(b => {
@@ -2117,7 +2135,7 @@
               b.querySelector('span:last-child').textContent = '✕';
             }
           });
-          if (picked === winnerName) {
+          if (quizPickedName === winnerName) {
             if (fb) fb.textContent = t('s2Right');
             launchConfetti(['#C8FF2E', '#FFFFFF', '#6C4BFF']);
           } else {
@@ -2172,6 +2190,7 @@
 
     function renderSlide() {
       const slide = slides[currentSlide];
+      if (slide.isQuizSlide) slide.html = buildQuizInnerHtml();
       if (slide.isAuthorsSlide) slide.html = buildAuthorsInnerHtml();
       if (slide.isPosterSlide) {
         slide.theme = POSTER_THEMES[posterThemeIdx].id;
