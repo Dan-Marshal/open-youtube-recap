@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <title>How to Export watch-history.json — Open YouTube Recap</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #09090b;
+      color: #fafafa;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    }
+
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .ambient-blob {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: -10;
+    }
+
+    @media (max-width: 640px) {
+      .ambient-blob {
+        filter: blur(55px);
+        width: 18rem !important;
+        height: 18rem !important;
+      }
+    }
+
+    .step-shot {
+      cursor: zoom-in;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .step-shot:hover {
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--d, 0ms);
+    }
+  </style>
+</head>
+
+<body class="selection:bg-rose-500 selection:text-white">
+  <!-- Фон-аврора -->
+  <div class="ambient-blob w-[26rem] h-[26rem] -top-24 -left-24" style="background: #e11d48;"></div>
+  <div class="ambient-blob w-[26rem] h-[26rem] -bottom-24 -right-24" style="background: #6366f1;"></div>
+
+  <!-- Верхняя панель -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-zinc-950/75 border-b border-zinc-800/80">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="/" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-zinc-200 hover:text-white transition">
+        <span class="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-zinc-500 transition" data-i18n="backBtn">← Back to Recap</span>
+      </a>
+      <div class="inline-flex items-center rounded-full bg-zinc-900/90 border border-zinc-700/80 p-1">
+        <button type="button" data-set-lang="en" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition text-zinc-400 hover:text-white">EN</button>
+        <button type="button" data-set-lang="uk" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition text-zinc-400 hover:text-white">UA</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Контент гайда -->
+  <main class="max-w-3xl mx-auto px-4 pt-6 sm:pt-10 pb-10 space-y-6">
+    <!-- Заголовок -->
+    <section class="text-center space-y-3 reveal" style="--d: 30ms">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-bold text-emerald-300" data-i18n="badge">
+        ⚡ Only ~2–20 MB • Takes 1–2 minutes • Not your whole YouTube
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-rose-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent" data-i18n="title">
+        How to get watch-history.json
+      </h1>
+      <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto leading-relaxed" data-i18n="subtitle">
+        Step-by-step visual guide to export ONLY your YouTube watch history in JSON format using Google Takeout (Google Archiver), without downloading gigabytes of your videos.
+      </p>
+
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <a href="https://takeout.google.com/settings/takeout/custom/youtube" target="_blank" rel="noopener noreferrer"
+          class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-sm font-bold text-white shadow-lg shadow-rose-600/25 transition inline-flex items-center justify-center gap-2" data-i18n="openArchiverFast">
+          🚀 Open Google Archiver (YouTube pre-selected) ↗
+        </a>
+        <a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer"
+          class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs sm:text-sm font-semibold text-zinc-200 transition inline-flex items-center justify-center gap-1.5" data-i18n="openArchiverAll">
+          takeout.google.com ↗
+        </a>
+      </div>
+    </section>
+
+    <!-- Важное предупреждение -->
+    <div class="reveal rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 text-xs sm:text-sm text-amber-200 leading-relaxed" style="--d: 80ms" data-i18n-html="warning">
+      <strong>⚠️ Important:</strong> If you don't follow Steps 3 and 4, Google will either export <em>all</em> your uploaded videos (tens of GB) or give you an <code>HTML</code> file instead of <code>JSON</code>. Tap any screenshot below to zoom in.
+    </div>
+
+    <!-- Шаг 1 -->
+    <article class="reveal rounded-3xl bg-zinc-900/70 backdrop-blur border border-zinc-800 p-4 sm:p-6 space-y-3.5" style="--d: 110ms">
+      <div class="flex items-start gap-3">
+        <span class="w-8 h-8 rounded-2xl bg-rose-500/20 border border-rose-500/35 text-rose-300 font-black text-sm flex items-center justify-center shrink-0">1</span>
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-extrabold text-white" data-i18n="s1Title">Deselect all products first</h2>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed" data-i18n-html="s1Desc">
+            Open <a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer" class="text-rose-400 underline underline-offset-2">Google Takeout / Google Archiver</a> and click <strong>Deselect all</strong> so it shows <code>Selected: 0 of 60</code>.
+            <span class="text-zinc-400">(If you used the red shortcut button above, YouTube is already selected for you — skip to Step 3!)</span>
+          </p>
+        </div>
+      </div>
+      <img src="/guide-1.png" alt="Step 1: Deselect all in Google Archiver" loading="lazy"
+        class="step-shot w-full rounded-2xl border border-zinc-700/80 shadow-xl bg-white" />
+    </article>
+
+    <!-- Шаг 2 -->
+    <article class="reveal rounded-3xl bg-zinc-900/70 backdrop-blur border border-zinc-800 p-4 sm:p-6 space-y-3.5" style="--d: 150ms">
+      <div class="flex items-start gap-3">
+        <span class="w-8 h-8 rounded-2xl bg-rose-500/20 border border-rose-500/35 text-rose-300 font-black text-sm flex items-center justify-center shrink-0">2</span>
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-extrabold text-white" data-i18n="s2Title">Select only “YouTube and YouTube Music”</h2>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed" data-i18n-html="s2Desc">
+            Scroll down to the very bottom, find <strong>YouTube and YouTube Music</strong>, and check its box (<code>Selected: 1 of 60</code>). Do <strong>NOT</strong> click <em>Next</em> yet!
+          </p>
+        </div>
+      </div>
+      <img src="/guide-2.png" alt="Step 2: Select YouTube and YouTube Music" loading="lazy"
+        class="step-shot w-full rounded-2xl border border-zinc-700/80 shadow-xl bg-white" />
+    </article>
+
+    <!-- Шаг 3 -->
+    <article class="reveal rounded-3xl bg-zinc-900/70 backdrop-blur border border-amber-500/40 p-4 sm:p-6 space-y-3.5" style="--d: 190ms">
+      <div class="flex items-start gap-3">
+        <span class="w-8 h-8 rounded-2xl bg-amber-500/25 border border-amber-500/40 text-amber-300 font-black text-sm flex items-center justify-center shrink-0">3</span>
+        <div class="space-y-1">
+          <div class="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 mb-1" data-i18n="crucialTag">Crucial step</div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white" data-i18n="s3Title">Select ONLY “history” (no videos!)</h2>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed" data-i18n-html="s3Desc">
+            Click <strong>All YouTube data included / selected</strong> → uncheck everything (<strong>Deselect all</strong>) → leave the checkmark <strong>ONLY on <code>history</code></strong> (in Ukrainian/Russian: <code>Історія</code> / <code>История</code>) → click <strong>OK</strong>.
+          </p>
+        </div>
+      </div>
+      <img src="/guide-3.png" alt="Step 3: Check only history" loading="lazy"
+        class="step-shot w-full rounded-2xl border border-zinc-700/80 shadow-xl bg-white" />
+    </article>
+
+    <!-- Шаг 4 -->
+    <article class="reveal rounded-3xl bg-zinc-900/70 backdrop-blur border border-sky-500/40 p-4 sm:p-6 space-y-3.5" style="--d: 230ms">
+      <div class="flex items-start gap-3">
+        <span class="w-8 h-8 rounded-2xl bg-sky-500/25 border border-sky-500/40 text-sky-300 font-black text-sm flex items-center justify-center shrink-0">4</span>
+        <div class="space-y-1">
+          <div class="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 mb-1" data-i18n="jsonTag">Must be JSON</div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white" data-i18n="s4Title">Switch History format from HTML to JSON</h2>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed" data-i18n-html="s4Desc">
+            Click <strong>Multiple formats / Several formats</strong> → find <strong>history</strong> (<em>YouTube watch history and search history</em>) → change the dropdown from <code>HTML</code> to <strong><code>JSON</code></strong> → click <strong>OK</strong>.
+          </p>
+        </div>
+      </div>
+      <img src="/guide-4.png" alt="Step 4: Select JSON format for history" loading="lazy"
+        class="step-shot w-full rounded-2xl border border-zinc-700/80 shadow-xl bg-white" />
+    </article>
+
+    <!-- Шаг 5 & 6 -->
+    <article class="reveal rounded-3xl bg-zinc-900/70 backdrop-blur border border-zinc-800 p-4 sm:p-6 space-y-4" style="--d: 270ms">
+      <div class="flex items-start gap-3">
+        <span class="w-8 h-8 rounded-2xl bg-rose-500/20 border border-rose-500/35 text-rose-300 font-black text-sm flex items-center justify-center shrink-0">5</span>
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-extrabold text-white" data-i18n="s5Title">Create export & download ZIP</h2>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed" data-i18n-html="s5Desc">
+            Click <strong>Next step</strong> → leave default settings (Send download link via email, <code>.zip</code>) → click <strong>Create export</strong>. Since you only exported history, Google finishes it in <strong>1–3 minutes</strong>.
+          </p>
+        </div>
+      </div>
+      <img src="/guide-5.png" alt="Step 5: Exporting status and email notification" loading="lazy"
+        class="step-shot w-full rounded-2xl border border-zinc-700/80 shadow-xl bg-white" />
+
+      <div class="border-t border-zinc-800/90 pt-4 flex items-start gap-3">
+        <span class="w-8 h-8 rounded-2xl bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-black text-sm flex items-center justify-center shrink-0">6</span>
+        <div class="space-y-2 min-w-0">
+          <h2 class="text-base sm:text-lg font-extrabold text-white" data-i18n="s6Title">Unzip and upload watch-history.json</h2>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed" data-i18n-html="s6Desc">
+            Unzip the archive (on iPhone/Android just tap the ZIP in the <strong>Files</strong> app) and upload this file on the main page:
+          </p>
+          <div class="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-[11px] sm:text-xs font-mono text-emerald-300 break-all" data-i18n="filePath">
+            Takeout / YouTube and YouTube Music / history / watch-history.json
+          </div>
+          <p class="text-[11px] text-zinc-400" data-i18n="privacyNote">
+            🔒 Your file never leaves your device — 100% of parsing runs locally in your browser.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Нижние CTA кнопки -->
+    <div class="reveal flex flex-col sm:flex-row gap-3 pt-2" style="--d: 310ms">
+      <a href="https://takeout.google.com/settings/takeout/custom/youtube" target="_blank" rel="noopener noreferrer"
+        class="flex-1 text-center px-5 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-sm font-bold text-white shadow-lg shadow-rose-600/25 transition" data-i18n="openArchiverFast">
+        🚀 Open Google Archiver (YouTube pre-selected) ↗
+      </a>
+      <a href="/"
+        class="flex-1 text-center px-5 py-3.5 rounded-2xl bg-white text-zinc-900 hover:bg-zinc-200 text-sm font-extrabold transition" data-i18n="goToRecap">
+        I have the file — Open Recap →
+      </a>
+    </div>
+  </main>
+
+  <!-- Lightbox для увеличения скриншотов на телефоне -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 cursor-zoom-out">
+    <img id="lightbox-img" src="" alt="Zoomed screenshot" class="max-w-full max-h-[90dvh] rounded-2xl shadow-2xl border border-zinc-700" />
+  </div>
+
+  <script>
+    const GUIDE_I18N = {
+      en: {
+        backBtn: '← Back to Recap',
+        badge: '⚡ Only ~2–20 MB • Takes 1–2 minutes • Not your whole YouTube',
+        title: 'How to get watch-history.json',
+        subtitle: 'Step-by-step visual guide to export ONLY your YouTube watch history in JSON format using Google Takeout (Google Archiver), without downloading gigabytes of your videos.',
+        openArchiverFast: '🚀 Open Google Archiver (YouTube pre-selected) ↗',
+        openArchiverAll: 'takeout.google.com ↗',
+        warning: '<strong>⚠️ Important:</strong> If you skip Steps 3 or 4, Google will either export <em>all</em> your uploaded videos (tens of GB) or give you an <code>HTML</code> file instead of <code>JSON</code>. Tap any screenshot to zoom in.',
+        s1Title: 'Deselect all products first',
+        s1Desc: 'Open <a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer" class="text-rose-400 underline underline-offset-2">Google Takeout / Google Archiver</a> and click <strong>Deselect all</strong> so it shows <code>Selected: 0 of 60</code>. <span class="text-zinc-400">(If you clicked the red button above, YouTube is already pre-selected — jump straight to Step 3!)</span>',
+        s2Title: 'Select only “YouTube and YouTube Music”',
+        s2Desc: 'Scroll down to the very bottom, find <strong>YouTube and YouTube Music</strong>, and check its box (<code>Selected: 1 of 60</code>). Do <strong>NOT</strong> click <em>Next</em> yet!',
+        crucialTag: 'Crucial step',
+        s3Title: 'Select ONLY “history” (no videos!)',
+        s3Desc: 'Click <strong>All YouTube data included / selected</strong> → uncheck everything → leave the checkmark <strong>ONLY on <code>history</code></strong> → click <strong>OK</strong>.',
+        jsonTag: 'Must be JSON',
+        s4Title: 'Switch History format from HTML to JSON',
+        s4Desc: 'Click <strong>Multiple formats / Several formats</strong> → find <strong>history</strong> (<em>YouTube watch history and search history</em>) → change <code>HTML</code> to <strong><code>JSON</code></strong> → click <strong>OK</strong>.',
+        s5Title: 'Create export & download ZIP',
+        s5Desc: 'Click <strong>Next step</strong> → leave default settings (Send download link via email, <code>.zip</code>) → click <strong>Create export</strong>. Google emails the download link in <strong>1–3 minutes</strong>.',
+        s6Title: 'Unzip and upload watch-history.json',
+        s6Desc: 'Unzip the archive (on iPhone/Android just tap the ZIP in the <strong>Files</strong> app) and upload this file on the main page:',
+        filePath: 'Takeout / YouTube and YouTube Music / history / watch-history.json',
+        privacyNote: '🔒 Your file never leaves your device — 100% of parsing runs locally in your browser.',
+        goToRecap: 'I have the file — Open Recap →'
+      },
+      uk: {
+        backBtn: '← Назад до Recap',
+        badge: '⚡ Лише ~2–20 МБ • Займає 1–2 хв • Без гігабайтів відео',
+        title: 'Як дістати watch-history.json',
+        subtitle: 'Покрокова інструкція зі скріншотами, як вивантажити ТІЛЬКИ історію переглядів YouTube у форматі JSON через Google Архіватор (Takeout), щоб не качати десятки гігабайтів зайвих даних.',
+        openArchiverFast: '🚀 Відкрити Google Архіватор (YouTube вже обрано) ↗',
+        openArchiverAll: 'takeout.google.com ↗',
+        warning: '<strong>⚠️ Важливо:</strong> Якщо пропустити Крок 3 або Крок 4, Google або вивантажить <em>усі</em> твої відео (десятки ГБ), або дасть файл у <code>HTML</code> замість <code>JSON</code>. Натисни на будь-який скріншот, щоб збільшити.',
+        s1Title: 'Зніми всі позначки з сервісів',
+        s1Desc: 'Відкрий <a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer" class="text-rose-400 underline underline-offset-2">Google Архіватор (Takeout)</a> та натисни <strong>Зняти всі позначки</strong>, щоб було <code>Вибрано: 0 із 60</code>. <span class="text-zinc-400">(Якщо натиснути червону кнопку вище, YouTube вже буде вибраний — переходь одразу до Кроку 3!)</span>',
+        s2Title: 'Вибери тільки «YouTube і YouTube Music»',
+        s2Desc: 'Прокрути в самий низ, знайди <strong>YouTube і YouTube Music</strong> і постав галочку (<code>Вибрано: 1 із 60</code>). Поки <strong>НЕ</strong> натискай <em>Далі</em>!',
+        crucialTag: 'Головний крок',
+        s3Title: 'Залиш галочку ТІЛЬКИ на «Історія» (history)',
+        s3Desc: 'Натисни <strong>Усі дані YouTube</strong> → зніми всі галочки → залиш галочку <strong>ТІЛЬКИ на <code>Історія</code> (<code>history</code>)</strong> → натисни <strong>OK</strong>.',
+        jsonTag: 'Обов’язково JSON',
+        s4Title: 'Зміни формат Історії з HTML на JSON',
+        s4Desc: 'Натисни <strong>Кілька форматів</strong> → знайди пункт <strong>Історія</strong> (<em>Історія переглядів та пошуку YouTube</em>) → перемкни <code>HTML</code> на <strong><code>JSON</code></strong> → натисни <strong>OK</strong>.',
+        s5Title: 'Створи експорт і завантаж ZIP',
+        s5Desc: 'Натисни <strong>Наступний крок</strong> → залиш налаштування за замовчуванням (посилання на пошту, <code>.zip</code>) → <strong>Створити експорт</strong>. Архів буде готовий за <strong>1–3 хвилини</strong>.',
+        s6Title: 'Розпакуй і завантаж файл історії',
+        s6Desc: 'Розпакуй ZIP (на iPhone/Android достатньо натиснути на архів у додатку <strong>Файли</strong>) і завантаж на головній сторінці файл:',
+        filePath: 'Takeout / YouTube і YouTube Music / історія / історія-переглядів.json',
+        privacyNote: '🔒 Файл нікуди не надсилається — увесь аналіз відбувається на 100% локально у твоєму браузері.',
+        goToRecap: 'У мене вже є файл — До Recap →'
+      }
+    };
+
+    function detectInitialLang() {
+      try {
+        const saved = localStorage.getItem('oyr_lang');
+        if (saved === 'en' || saved === 'uk') return saved;
+      } catch (_) { }
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const nav = (navigator.language || '').toLowerCase();
+        if (nav.startsWith('uk') || tz === 'Europe/Kyiv' || tz === 'Europe/Kiev') return 'uk';
+      } catch (_) { }
+      return 'en';
+    }
+
+    let currentLang = detectInitialLang();
+
+    function applyLang(lang, persist = false) {
+      currentLang = lang === 'uk' ? 'uk' : 'en';
+      document.documentElement.lang = currentLang;
+      if (persist) {
+        try { localStorage.setItem('oyr_lang', currentLang); } catch (_) { }
+      }
+      const dict = GUIDE_I18N[currentLang] || GUIDE_I18N.en;
+      document.querySelectorAll('[data-set-lang]').forEach(btn => {
+        const active = btn.dataset.setLang === currentLang;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-zinc-900', active);
+        btn.classList.toggle('shadow', active);
+        btn.classList.toggle('text-zinc-400', !active);
+      });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (dict[k]) el.innerHTML = dict[k];
+      });
+    }
+
+    document.querySelectorAll('[data-set-lang]').forEach(btn => {
+      btn.addEventListener('click', () => applyLang(btn.dataset.setLang, true));
+    });
+    applyLang(currentLang, false);
+
+    // Автоопределение страны через Cloudflare Worker /geo (UA -> uk, любая другая -> en)
+    (async () => {
+      try {
+        if (localStorage.getItem('oyr_lang')) return;
+        if (!location.protocol.startsWith('http')) return;
+        const res = await fetch('/geo', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data.country === 'string' && data.country.length === 2) {
+          const geoLang = data.country.toUpperCase() === 'UA' ? 'uk' : 'en';
+          if (geoLang !== currentLang) applyLang(geoLang, false);
+        }
+      } catch (_) { }
+    })();
+
+    // Lightbox для скриншотов
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    document.querySelectorAll('.step-shot').forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    lightbox.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) closeLightbox();
+    });
+  </script>
+</body>
+
+</html>

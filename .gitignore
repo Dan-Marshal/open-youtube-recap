@@ -1,0 +1,13 @@
+# Local personal history exports (never commit!)
+*history*.json
+*просмотр*.json
+*перегляд*.json
+Takeout/
+
+# Tooling & build output
+node_modules/
+.wrangler/
+.cloudflare/
+.dev.vars
+.DS_Store
+Thumbs.db
