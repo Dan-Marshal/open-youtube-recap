@@ -739,6 +739,10 @@
         dnaShorts: 'Shorts', dnaLong: 'Long',
         dnaExplorer: 'Explorer', dnaFan: 'Loyal',
         dnaMusic: 'Music', dnaVideo: 'Video',
+        dnaAxis1: 'Time of day (views)',
+        dnaAxis2: 'Shorts vs Long (by watch time)',
+        dnaAxis3: 'All channels vs Top 5',
+        dnaAxis4: 'Music vs Video (by watch time)',
         dnaDesc: 'You watched {channels} unique channels across {days} active days.',
         // Slide 8 (Final Poster)
         s8Kicker: 'MY YOUTUBE RECAP',
@@ -832,6 +836,10 @@
         dnaShorts: 'Shorts', dnaLong: 'Довгі',
         dnaExplorer: 'Дослідник', dnaFan: 'Фанат',
         dnaMusic: 'Музика', dnaVideo: 'Відео',
+        dnaAxis1: 'Час доби (перегляди)',
+        dnaAxis2: 'Shorts vs Довгі (за часом)',
+        dnaAxis3: 'Різні канали vs Топ-5',
+        dnaAxis4: 'Музика vs Відео (за часом)',
         dnaDesc: 'Ти дивився {channels} різних каналів протягом {days} активних днів.',
         // Slide 8 (Final Poster)
         s8Kicker: 'МІЙ YOUTUBE RECAP',
@@ -1510,23 +1518,61 @@
       const peakHour = hourCounts.indexOf(Math.max(...hourCounts));
       const peakHourFormatted = `${String(peakHour).padStart(2, '0')}:00`;
 
-      // DNA 4-letter personality code
+      // DNA 4-letter personality code (Shorts vs Long & Music vs Video by WATCH TIME!)
       const nightPct = Math.round((nightViews / items.length) * 100);
+      const dayPct = 100 - nightPct;
       const shortsPct = Math.round((shortsCount / items.length) * 100);
       const musicPct = Math.round((musicCount / items.length) * 100);
       const regularPct = Math.max(0, 100 - shortsPct - musicPct);
+
+      const videoOnlyMins = Math.max(1, regularMinutes + shortsMinutes);
+      const shortsTimeShare = Math.round((shortsMinutes / videoOnlyMins) * 100);
+      const longTimeShare = 100 - shortsTimeShare;
+
+      const musicTimeShare = Math.round((musicMinutes / Math.max(1, totalMinutes)) * 100);
+      const videoTimeShare = 100 - musicTimeShare;
+
       const top5Share = Math.round((topAllCount.reduce((s, c) => s + c.count, 0) / items.length) * 100);
+      const explorerShare = 100 - top5Share;
 
       const isNight = nightPct >= 34;
-      const isShorts = shortsPct >= 45;
+      const isShorts = shortsTimeShare >= 40;
       const isLoyal = top5Share >= 22;
-      const isMusicLover = musicPct >= 25;
+      const isMusicLover = musicTimeShare >= 25;
 
       const dnaLetters = [
-        { code: isNight ? 'N' : 'D', label: isNight ? t('dnaNight') : t('dnaDay'), pct: isNight ? nightPct : (100 - nightPct) },
-        { code: isShorts ? 'S' : 'L', label: isShorts ? t('dnaShorts') : t('dnaLong'), pct: isShorts ? shortsPct : Math.max(10, 100 - shortsPct) },
-        { code: isLoyal ? 'F' : 'E', label: isLoyal ? t('dnaFan') : t('dnaExplorer'), pct: isLoyal ? Math.min(99, top5Share * 2) : Math.min(99, 100 - top5Share) },
-        { code: isMusicLover ? 'M' : 'V', label: isMusicLover ? t('dnaMusic') : t('dnaVideo'), pct: isMusicLover ? musicPct : (100 - musicPct) }
+        {
+          code: isNight ? 'N' : 'D',
+          label: isNight ? t('dnaNight') : t('dnaDay'),
+          axisHint: t('dnaAxis1'),
+          leftLabel: t('dnaDay'), leftPct: dayPct,
+          rightLabel: t('dnaNight'), rightPct: nightPct,
+          pct: isNight ? nightPct : dayPct
+        },
+        {
+          code: isShorts ? 'S' : 'L',
+          label: isShorts ? t('dnaShorts') : t('dnaLong'),
+          axisHint: t('dnaAxis2'),
+          leftLabel: t('dnaLong'), leftPct: longTimeShare,
+          rightLabel: t('dnaShorts'), rightPct: shortsTimeShare,
+          pct: isShorts ? shortsTimeShare : longTimeShare
+        },
+        {
+          code: isLoyal ? 'F' : 'E',
+          label: isLoyal ? t('dnaFan') : t('dnaExplorer'),
+          axisHint: t('dnaAxis3'),
+          leftLabel: t('dnaExplorer'), leftPct: explorerShare,
+          rightLabel: t('dnaFan'), rightPct: top5Share,
+          pct: isLoyal ? top5Share : explorerShare
+        },
+        {
+          code: isMusicLover ? 'M' : 'V',
+          label: isMusicLover ? t('dnaMusic') : t('dnaVideo'),
+          axisHint: t('dnaAxis4'),
+          leftLabel: t('dnaVideo'), leftPct: videoTimeShare,
+          rightLabel: t('dnaMusic'), rightPct: musicTimeShare,
+          pct: isMusicLover ? musicTimeShare : videoTimeShare
+        }
       ];
       const dnaCodeStr = dnaLetters.map(d => d.code).join('·');
 
@@ -1953,14 +1999,17 @@
                 `).join('')}
               </div>
 
-              <div class="space-y-[2.4cqw]">
+              <div class="space-y-[2.6cqw]">
                 ${c.dnaLetters.map((d, i) => `
-                  <div class="anim-rise space-y-[1cqw]" style="--d:${260 + i * 60}ms">
-                    <div class="flex justify-between font-mono-ui font-bold" style="font-size:2.7cqw;">
-                      <span>${d.label}</span><span>${d.pct}%</span>
+                  <div class="anim-rise space-y-[0.9cqw]" style="--d:${240 + i * 60}ms">
+                    <div class="flex justify-between items-baseline font-mono-ui" style="font-size:2.4cqw;">
+                      <span class="font-extrabold">${d.leftLabel} ${d.leftPct}%</span>
+                      <span class="opacity-60 text-center truncate px-[1cqw]" style="font-size:2cqw;">${d.axisHint}</span>
+                      <span class="font-extrabold">${d.rightPct}% ${d.rightLabel}</span>
                     </div>
-                    <div class="rounded-full bg-white/20 overflow-hidden" style="height:2.4cqw;">
-                      <div class="bar-grow-x h-full rounded-full bg-white" style="width:${Math.max(10, d.pct)}%;--d:${310 + i * 60}ms"></div>
+                    <div class="rounded-full bg-white/20 overflow-hidden flex" style="height:2.2cqw;">
+                      <div class="bar-grow-x h-full bg-white rounded-l-full" style="width:${Math.max(4, d.leftPct)}%;--d:${290 + i * 60}ms"></div>
+                      <div class="h-full bg-[#C8FF2E] rounded-r-full flex-1"></div>
                     </div>
                   </div>
                 `).join('')}
