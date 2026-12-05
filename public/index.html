@@ -295,6 +295,7 @@
     .theme-dna { background: linear-gradient(155deg, #270A3B 0%, #59116E 52%, #C9185B 100%); color: #FFFFFF; }
     .theme-lime { background: #C8FF2E; color: #11120D; }
     .theme-ytred { background: #E6002E; color: #FFFFFF; }
+    .theme-timeline { background: linear-gradient(160deg, #0B1224 0%, #112240 55%, #0A2E38 100%); color: #F0F9FF; }
 
     /* Background Decorative Shapes */
     .bg-shapes {
@@ -346,6 +347,13 @@
     }
 
     @keyframes growWidth { from { width: 0%; } }
+    @keyframes growHeight { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+    .bar-grow-y {
+      transform-origin: bottom;
+      animation: growHeight 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--d, 0ms);
+    }
 
     .anim-rise {
       animation: riseIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -421,7 +429,8 @@
     /* Export state */
     .exporting-png .anim-rise,
     .exporting-png .anim-pop,
-    .exporting-png .bar-grow-x {
+    .exporting-png .bar-grow-x,
+    .exporting-png .bar-grow-y {
       animation: none !important;
       opacity: 1 !important;
       transform: none !important;
@@ -754,7 +763,13 @@
         dnaAxis3: 'All channels vs Top 5',
         dnaAxis4: 'Music vs Video (by watch time)',
         dnaDesc: 'You watched {channels} unique channels across {days} active days.',
-        // Slide 8 (Final Poster)
+        // Slide 8 (All-Time Years Comparison)
+        sYearsKicker: '08 / THROUGH THE YEARS',
+        sYearsTitle: 'Your YouTube timeline',
+        sYearsPeak: '🏆 Peak year',
+        sYearsAllTime: '🎬 All-time plays',
+        sYearsSince: 'Your YouTube journey since {year} ({count} yrs)',
+        // Slide 9 (Final Poster)
         s8Kicker: 'MY YOUTUBE RECAP',
         s8TopCreators: 'TOP CREATORS',
         s8WatchTime: 'WATCH TIME',
@@ -851,7 +866,13 @@
         dnaAxis3: 'Різні канали vs Топ-5',
         dnaAxis4: 'Музика vs Відео (за часом)',
         dnaDesc: 'Ти дивився {channels} різних каналів протягом {days} активних днів.',
-        // Slide 8 (Final Poster)
+        // Slide 8 (All-Time Years Comparison)
+        sYearsKicker: '08 / ІСТОРІЯ ЗА РОКАМИ',
+        sYearsTitle: 'Як змінювалась активність',
+        sYearsPeak: '🏆 Піковий рік',
+        sYearsAllTime: '🎬 За весь час',
+        sYearsSince: 'Твоя історія на YouTube з {year} року ({count} р.)',
+        // Slide 9 (Final Poster)
         s8Kicker: 'МІЙ YOUTUBE RECAP',
         s8TopCreators: 'ТОП АВТОРИ',
         s8WatchTime: 'ЧАС ПЕРЕГЛЯДУ',
@@ -1328,6 +1349,20 @@
           time: new Date(ts).toISOString()
         });
       }
+      // Add lightweight past years so the "Through the Years" slide shines in demo mode too
+      const demoPast = [[yr - 4, 210], [yr - 3, 340], [yr - 2, 480], [yr - 1, 560]];
+      for (const [py, cnt] of demoPast) {
+        const pBase = new Date(py, 5, 15, 14, 0, 0).getTime();
+        for (let k = 0; k < cnt; k++) {
+          out.push({
+            header: 'YouTube',
+            title: `Watched Archive Video #${k}`,
+            titleUrl: `https://www.youtube.com/watch?v=past_${py}_${k}`,
+            subtitles: [{ name: demoChannels[k % demoChannels.length].name, url: demoChannels[k % demoChannels.length].url }],
+            time: new Date(pBase + k * 3600000).toISOString()
+          });
+        }
+      }
       return out;
     }
 
@@ -1363,6 +1398,7 @@
       const items = [];
       const prevTargetYear = targetYear !== 'all' ? String(Number(targetYear) - 1) : null;
       let prevYearCount = 0;
+      const yearTotals = {};
 
       for (const item of rawItems) {
         if (!item || !item.time || !item.titleUrl) continue;
@@ -1374,6 +1410,7 @@
         const parsedDate = new Date(item.time);
         if (isNaN(parsedDate.getTime())) continue;
         const itemYear = String(parsedDate.getFullYear());
+        yearTotals[itemYear] = (yearTotals[itemYear] || 0) + 1;
         if (prevTargetYear && itemYear === prevTargetYear) prevYearCount++;
         if (targetYear !== 'all' && itemYear !== targetYear) continue;
         const isMusic = item.header === 'YouTube Music' || item.header === 'YouTube Музыка' || item.header === 'YouTube Музика';
@@ -1599,6 +1636,15 @@
       const hmYear = targetYear === 'all' ? items[items.length - 1].date.getFullYear() : Number(targetYear);
       const maxDayCount = Math.max(1, ...Object.values(dayCounts));
 
+      // All-years timeline data (sorted chronologically, max last 8 years for crisp bars)
+      const allYearsSorted = Object.entries(yearTotals)
+        .map(([yr, count]) => ({ yr, count }))
+        .sort((a, b) => Number(a.yr) - Number(b.yr));
+      const timelineYears = allYearsSorted.slice(-8);
+      const allTimeTotalPlays = allYearsSorted.reduce((s, x) => s + x.count, 0);
+      const peakYearObj = [...allYearsSorted].sort((a, b) => b.count - a.count)[0] || null;
+      const firstHistoryYear = allYearsSorted[0]?.yr || labelYear;
+
       lastRecapCtx = {
         runId, loc, labelYear, targetYear, prevTargetYear, yoyDeltaPct, itemsCount: items.length,
         totalMinutes, regularCount, regularMinutes, shortsCount, shortsMinutes, musicCount, musicMinutes,
@@ -1606,7 +1652,8 @@
         topAllHours, topAllCount, topRegHours, topRegCount, topMusicArtist, eras,
         quizWinner, quizOptions, topVideoTitle, topVideoViews, longestShortsRun,
         maxStreak, bestDay, peakHourFormatted, dnaLetters, dnaCodeStr,
-        hmYear, dayCounts, maxDayCount, channelsToFetch
+        hmYear, dayCounts, maxDayCount, channelsToFetch,
+        timelineYears, allYearsCount: allYearsSorted.length, allTimeTotalPlays, peakYearObj, firstHistoryYear
       };
 
       chromeYearLabel.textContent = `OPEN RECAP • ${labelYear}`;
@@ -1740,6 +1787,20 @@
           cells += `<i class="hm-cell" style="background:${bg};"></i>`;
         }
         out += `<div><div class="hm-month-label">${monthsShort[m]}</div><div class="hm-days">${cells}</div></div>`;
+      }
+      // Add lightweight past years so the "Through the Years" slide shines in demo mode too
+      const demoPast = [[yr - 4, 210], [yr - 3, 340], [yr - 2, 480], [yr - 1, 560]];
+      for (const [py, cnt] of demoPast) {
+        const pBase = new Date(py, 5, 15, 14, 0, 0).getTime();
+        for (let k = 0; k < cnt; k++) {
+          out.push({
+            header: 'YouTube',
+            title: `Watched Archive Video #${k}`,
+            titleUrl: `https://www.youtube.com/watch?v=past_${py}_${k}`,
+            subtitles: [{ name: demoChannels[k % demoChannels.length].name, url: demoChannels[k % demoChannels.length].url }],
+            time: new Date(pBase + k * 3600000).toISOString()
+          });
+        }
       }
       return out;
     }
@@ -2054,7 +2115,64 @@
           `
         },
 
-        // 8. FINAL SHAREABLE POSTER WITH 4 THEME SWATCHES
+        // 8. ALL-TIME YEARS COMPARISON
+        {
+          theme: 'theme-timeline',
+          blobs: ['#38BDF8', '#C8FF2E'],
+          shapes: `
+            <div class="drift-orb" style="width:65cqw;height:65cqw;top:-18cqw;left:-20cqw;background:#38BDF8;opacity:.18;filter:blur(34px);"></div>
+            <div class="drift-orb" style="width:50cqw;height:50cqw;bottom:-18cqw;right:-16cqw;background:#C8FF2E;opacity:.12;filter:blur(32px);"></div>
+          `,
+          html: (() => {
+            const maxYrCnt = Math.max(1, ...c.timelineYears.map(y => y.count));
+            const fmtShort = (n) => n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n);
+            const bars = c.timelineYears.map((y, idx) => {
+              const hPct = Math.max(12, Math.round((y.count / maxYrCnt) * 100));
+              const isPeak = c.peakYearObj && y.yr === c.peakYearObj.yr;
+              const isSelected = c.targetYear === y.yr;
+              const barColor = isPeak ? '#C8FF2E' : (isSelected ? '#38BDF8' : 'rgba(255,255,255,0.32)');
+              return `
+                <div class="flex-1 h-full flex flex-col items-center justify-end gap-[1.4cqw]">
+                  <div class="font-mono-ui font-extrabold ${isPeak ? 'text-[#C8FF2E]' : 'opacity-80'}" style="font-size:2.3cqw;">${fmtShort(y.count)}</div>
+                  <div class="w-full flex-1 flex items-end">
+                    <div class="bar-grow-y w-full rounded-t-[2cqw]" style="height:${hPct}%;background:${barColor};--d:${140 + idx * 65}ms;${isPeak ? 'box-shadow:0 0 18px rgba(200,255,46,0.45);' : ''}"></div>
+                  </div>
+                  <div class="font-mono-ui font-extrabold ${isPeak ? 'text-[#C8FF2E]' : (isSelected ? 'text-[#38BDF8]' : 'opacity-70')}" style="font-size:2.4cqw;">${y.yr.slice(-2)}</div>
+                </div>
+              `;
+            }).join('');
+
+            return `
+              <div class="anim-rise p-kicker text-[#38BDF8]" style="--d:30ms">${t('sYearsKicker')}</div>
+              <div class="anim-rise p-h2 mt-[1cqw]" style="--d:75ms">${t('sYearsTitle')}</div>
+              <div class="my-auto space-y-[3.2cqw]">
+                <div class="anim-rise rounded-[4cqw] bg-white/8 border border-white/10 px-[3.5cqw] pt-[4cqw] pb-[3cqw]" style="--d:120ms">
+                  <div class="flex items-end gap-[2.2cqw]" style="height:44cqw;">
+                    ${bars}
+                  </div>
+                </div>
+
+                <div class="anim-rise grid grid-cols-2 gap-[2.4cqw]" style="--d:250ms">
+                  <div class="rounded-[3.5cqw] bg-white/10 p-[3.2cqw]">
+                    <div class="font-mono-ui opacity-75" style="font-size:2.4cqw;">${t('sYearsPeak')}</div>
+                    <div class="font-display font-black text-[#C8FF2E] mt-[0.6cqw]" style="font-size:6.2cqw;">${c.peakYearObj ? c.peakYearObj.yr : '—'}</div>
+                    <div class="font-mono-ui opacity-75" style="font-size:2.3cqw;">${c.peakYearObj ? c.peakYearObj.count.toLocaleString(c.loc) : ''}</div>
+                  </div>
+                  <div class="rounded-[3.5cqw] bg-white/10 p-[3.2cqw]">
+                    <div class="font-mono-ui opacity-75" style="font-size:2.4cqw;">${t('sYearsAllTime')}</div>
+                    <div class="font-display font-black text-[#38BDF8] mt-[0.6cqw]" style="font-size:6.2cqw;">${fmtShort(c.allTimeTotalPlays)}</div>
+                    <div class="font-mono-ui opacity-75" style="font-size:2.3cqw;">${c.allTimeTotalPlays.toLocaleString(c.loc)}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="anim-rise p-mono opacity-70" style="--d:320ms">
+                ${t('sYearsSince', { year: c.firstHistoryYear, count: c.allYearsCount })}
+              </div>
+            `;
+          })()
+        },
+
+        // 9. FINAL SHAREABLE POSTER WITH 4 THEME SWATCHES
         {
           theme: POSTER_THEMES[posterThemeIdx].id,
           blobs: ['#E6002E', '#6C4BFF'],
