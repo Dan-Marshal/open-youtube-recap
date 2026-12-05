@@ -10,10 +10,19 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Unbounded:wght@600;800;900&display=swap" />
   <style>
+    :root {
+      --display: 'Unbounded', 'Inter', system-ui, sans-serif;
+      --sans: 'Inter', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: var(--sans);
       background: #09090b;
       color: #fafafa;
       overflow-x: hidden;
@@ -22,6 +31,12 @@
       -webkit-tap-highlight-color: transparent;
       padding-top: max(1rem, env(safe-area-inset-top));
       padding-bottom: max(1rem, env(safe-area-inset-bottom));
+      transition: background 0.6s ease;
+    }
+
+    body.recap-active {
+      padding: 0;
+      overflow: hidden;
     }
 
     button, label, a {
@@ -29,240 +44,407 @@
       touch-action: manipulation;
     }
 
-    .card-gradient-1 {
-      background: linear-gradient(135deg, #ff0055 0%, #6a00ff 55%, #3b00b8 100%);
-    }
+    .font-display { font-family: var(--display); }
+    .font-mono-ui { font-family: var(--mono); }
 
-    .card-gradient-2 {
-      background: linear-gradient(135deg, #00c6ff 0%, #0066ff 60%, #1428a0 100%);
-    }
-
-    .card-gradient-3 {
-      background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
-      color: #111;
-    }
-
-    .card-gradient-4 {
-      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-      color: #111;
-    }
-
-    .card-gradient-5 {
-      background: linear-gradient(135deg, #2a1b4e 0%, #5b2c6f 50%, #c0392b 100%);
-    }
-
-    .story-card {
-      aspect-ratio: 9 / 16;
-      max-height: min(78vh, calc(100dvh - 155px));
-      transform-style: preserve-3d;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
-      will-change: transform;
-      touch-action: pan-y;
+    /* Ambient background */
+    .ambient-blob {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      opacity: 0.35;
+      pointer-events: none;
+      transition: background 0.8s ease;
+      animation: floatBlob 14s ease-in-out infinite alternate;
+      z-index: -10;
     }
 
     @media (max-width: 640px) {
-      .story-card {
-        max-height: calc(100dvh - 132px);
-        max-width: min(100%, 400px);
-        transform-style: flat;
-      }
-
       .ambient-blob {
-        filter: blur(55px) !important;
-        opacity: 0.32 !important;
+        filter: blur(55px);
+        opacity: 0.3;
         width: 18rem !important;
         height: 18rem !important;
         will-change: transform;
       }
     }
 
-    @keyframes modalSheetIn {
-      from {
-        opacity: 0;
-        transform: translateY(24px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .modal-sheet-in {
-      animation: modalSheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .story-card.exporting-png {
-      transform: none !important;
-      transition: none !important;
-    }
-
-    .card-sheen {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at var(--mx, 50%) var(--my, 20%), rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 58%);
-      mix-blend-mode: overlay;
-      transition: opacity 0.25s ease;
-    }
-
-    .card-noise {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.06;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    .ambient-blob {
-      position: absolute;
-      border-radius: 9999px;
-      filter: blur(95px);
-      opacity: 0.38;
-      transition: background 0.9s ease, transform 1.2s ease;
-      animation: floatBlob 14s ease-in-out infinite alternate;
-    }
-
     @keyframes floatBlob {
-      0% {
-        transform: translate(0, 0) scale(1);
-      }
-
-      50% {
-        transform: translate(28px, -24px) scale(1.08);
-      }
-
-      100% {
-        transform: translate(-22px, 18px) scale(0.95);
-      }
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(24px, -20px) scale(1.07); }
+      100% { transform: translate(-18px, 16px) scale(0.96); }
     }
 
     @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float-icon { animation: floatIcon 3s ease-in-out infinite; }
 
-      0%,
-      100% {
-        transform: translateY(0);
-      }
+    /* Fullscreen Poster Stage (9:16 desktop, 100vw x 100dvh mobile) */
+    .recap-stage {
+      position: relative;
+      height: min(calc(100dvh - 28px), 860px);
+      aspect-ratio: 9 / 16;
+      max-width: 100vw;
+      container-type: size;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 32px 110px rgba(0, 0, 0, 0.65);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      transition: background 0.45s ease, color 0.35s ease;
+    }
 
-      50% {
-        transform: translateY(-5px);
+    @media (max-width: 640px), (max-height: 540px) {
+      .recap-stage {
+        width: 100vw;
+        height: 100dvh;
+        aspect-ratio: auto;
+        border-radius: 0;
+        box-shadow: none;
       }
     }
 
-    .animate-float-icon {
-      animation: floatIcon 3s ease-in-out infinite;
+    /* Film grain */
+    .stage-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0.11;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    @keyframes slideInRight {
-      from {
-        opacity: 0;
-        transform: translateX(26px) scale(0.985);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-      }
+    /* Embedded Story Chrome */
+    .story-bars {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 3.5cqw;
+      right: 3.5cqw;
+      display: flex;
+      gap: 1.2cqw;
+      z-index: 50;
     }
 
-    @keyframes slideInLeft {
-      from {
-        opacity: 0;
-        transform: translateX(-26px) scale(0.985);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-      }
+    .story-bar-track {
+      flex: 1;
+      height: max(3px, 0.85cqw);
+      border-radius: 99px;
+      background: currentColor;
+      opacity: 0.25;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
     }
 
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .story-bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: currentColor;
+      border-radius: 99px;
     }
 
-    @keyframes growBar {
-      from {
-        transform: scaleY(0);
-      }
-
-      to {
-        transform: scaleY(1);
-      }
+    .story-bar-track.done,
+    .story-bar-track.active {
+      opacity: 1;
+      background: rgba(127, 127, 127, 0.28);
     }
 
-    @keyframes growWidth {
-      from {
-        width: 0%;
-      }
+    .story-chrome {
+      position: absolute;
+      top: calc(max(12px, env(safe-area-inset-top)) + 14px);
+      left: 4cqw;
+      right: 4cqw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
     }
 
-    .slide-enter-right {
-      animation: slideInRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .chrome-brand {
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 2.7cqw;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 1.6cqw;
+      opacity: 0.9;
     }
 
-    .slide-enter-left {
-      animation: slideInLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .chrome-btns {
+      display: flex;
+      align-items: center;
+      gap: 1.8cqw;
     }
 
-    .reveal {
-      animation: fadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .chrome-btn {
+      width: 8.5cqw;
+      height: 8.5cqw;
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 9999px;
+      display: grid;
+      place-items: center;
+      font-size: 3.6cqw;
+      background: rgba(127, 127, 127, 0.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(127, 127, 127, 0.22);
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .chrome-btn:hover { background: rgba(127, 127, 127, 0.34); }
+    .chrome-btn:active { transform: scale(0.92); }
+
+    /* Desktop side arrows */
+    .desk-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 24px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+    }
+    .desk-nav:hover { background: rgba(255, 255, 255, 0.2); }
+    .desk-nav:disabled { opacity: 0.25; cursor: not-allowed; }
+    @media (max-width: 820px) { .desk-nav { display: none !important; } }
+
+    /* Poster Slide Content */
+    .slide-body {
+      position: relative;
+      z-index: 20;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: calc(max(12px, env(safe-area-inset-top)) + 56px) 6.5cqw calc(max(14px, env(safe-area-inset-bottom)) + 20px);
+    }
+
+    /* Poster Typography in cqw */
+    .p-kicker {
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 2.9cqw;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+
+    .p-hero-num {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: 18cqw;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .p-h1 {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: 8.8cqw;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+
+    .p-h2 {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 6.4cqw;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    .p-sub {
+      font-size: 3.8cqw;
+      line-height: 1.32;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .p-mono {
+      font-family: var(--mono);
+      font-size: 2.7cqw;
+      line-height: 1.35;
+    }
+
+    /* Poster Color Themes */
+    .theme-paper { background: #F4EFE6; color: #121110; }
+    .theme-indigo { background: #120F29; color: #F5F3FF; }
+    .theme-electric { background: #0A46FF; color: #FFFFFF; }
+    .theme-noir { background: #101014; color: #FAFAFA; }
+    .theme-amber { background: #FFB800; color: #16110A; }
+    .theme-emerald { background: #092C24; color: #E9FFF8; }
+    .theme-dna { background: linear-gradient(155deg, #270A3B 0%, #59116E 52%, #C9185B 100%); color: #FFFFFF; }
+    .theme-lime { background: #C8FF2E; color: #11120D; }
+    .theme-ytred { background: #E6002E; color: #FFFFFF; }
+
+    /* Background Decorative Shapes */
+    .bg-shapes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .spin-ring {
+      position: absolute;
+      width: 120cqw;
+      height: 120cqw;
+      right: -52cqw;
+      bottom: -48cqw;
+      opacity: 0.14;
+      animation: spinSlow 36s linear infinite;
+    }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    .drift-orb {
+      position: absolute;
+      border-radius: 9999px;
+      animation: orbDrift 11s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(4cqw, -5cqw) scale(1.08); }
+    }
+
+    /* Animations */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(5cqw); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.72) rotate(-3deg); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2cqw); }
+      75% { transform: translateX(2cqw); }
+    }
+
+    @keyframes growWidth { from { width: 0%; } }
+
+    .anim-rise {
+      animation: riseIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-delay: var(--d, 0ms);
     }
 
-    .bar-grow-y {
-      transform-origin: bottom;
-      animation: growBar 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .anim-pop {
+      animation: popIn 0.55s cubic-bezier(0.3, 1.45, 0.4, 1) both;
       animation-delay: var(--d, 0ms);
     }
 
     .bar-grow-x {
-      animation: growWidth 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: growWidth 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-delay: var(--d, 0ms);
     }
 
-    .exporting-png .reveal,
-    .exporting-png .bar-grow-y,
-    .exporting-png .bar-grow-x,
-    .exporting-png .slide-enter-right,
-    .exporting-png .slide-enter-left {
+    /* Quiz options */
+    .quiz-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5cqw;
+      padding: 3.4cqw 4.2cqw;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-weight: 800;
+      font-size: 4cqw;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+    .quiz-opt:hover { background: rgba(255, 255, 255, 0.16); transform: scale(1.015); }
+    .quiz-opt.is-right { background: #C8FF2E !important; border-color: #C8FF2E !important; color: #121110 !important; }
+    .quiz-opt.is-wrong { opacity: 0.42; animation: shakeWrong 0.35s ease; border-color: #ff4d6d; }
+
+    /* 365-day Heatmap */
+    .hm-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.2cqw 2.6cqw;
+    }
+    .hm-month-label {
+      font-family: var(--mono);
+      font-size: 2.1cqw;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 0.9cqw;
+    }
+    .hm-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.45cqw;
+    }
+    .hm-cell {
+      aspect-ratio: 1;
+      border-radius: 0.5cqw;
+    }
+
+    /* DNA 4-letter code */
+    .dna-card {
+      flex: 1;
+      border-radius: 3.2cqw;
+      padding: 2.8cqw 1.5cqw;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Export state */
+    .exporting-png .anim-rise,
+    .exporting-png .anim-pop,
+    .exporting-png .bar-grow-x {
       animation: none !important;
       opacity: 1 !important;
       transform: none !important;
     }
-
-    .exporting-png .no-export {
-      display: none !important;
-    }
+    .exporting-png .no-export { display: none !important; }
+    .exporting-png .spin-ring { animation: none !important; }
   </style>
 </head>
 
-<body
-  class="min-h-screen flex flex-col items-center justify-center p-4 selection:bg-rose-500 selection:text-white relative">
-
-  <!-- Анимированный фон-аврора -->
+<body class="min-h-[100dvh] flex flex-col items-center justify-center p-4 selection:bg-rose-500 selection:text-white relative">
+  <!-- Ambient Background -->
   <div id="ambient-bg" class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
     <div id="blob-1" class="ambient-blob w-[26rem] h-[26rem] -top-24 -left-24" style="background: #e11d48;"></div>
-    <div id="blob-2" class="ambient-blob w-[28rem] h-[28rem] -bottom-28 -right-24"
-      style="background: #6366f1; animation-delay: -6s;"></div>
+    <div id="blob-2" class="ambient-blob w-[28rem] h-[28rem] -bottom-28 -right-24" style="background: #6366f1; animation-delay: -6s;"></div>
   </div>
 
-  <!-- Канвас для конфетти -->
+  <!-- Confetti Canvas -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-  <!-- ЭКРАН ЗАГРУЗКИ -->
-  <div id="upload-screen" class="max-w-md sm:max-w-lg w-full text-center space-y-5 reveal px-1">
-    <!-- Верхняя панель: приватность + выбор языка (только на главной) -->
+  <!-- ==================== UPLOAD SCREEN ==================== -->
+  <div id="upload-screen" class="max-w-md sm:max-w-lg w-full text-center space-y-5 anim-rise px-1">
+    <!-- Top bar: privacy badge + EN/UA switcher (landing only) -->
     <div class="flex items-center justify-between gap-2">
-      <div
-        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/75 backdrop-blur-md border border-zinc-800 text-[11px] sm:text-xs font-semibold text-zinc-300 shadow">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/75 backdrop-blur-md border border-zinc-800 text-[11px] sm:text-xs font-semibold text-zinc-300 shadow">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
         <span data-i18n="badge">100% local in browser</span>
       </div>
@@ -273,18 +455,15 @@
     </div>
 
     <div class="space-y-2 pt-1">
-      <h1
-        class="text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-rose-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent">
+      <h1 class="font-display text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-rose-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent">
         Open YouTube Recap
       </h1>
       <p class="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-md mx-auto" data-i18n-html="subtitle">
-        Upload <code
-          class="text-zinc-200 bg-zinc-800/90 border border-zinc-700/70 px-1.5 py-0.5 rounded">watch-history.json</code>
-        from Google Takeout and get your stats in seconds.
+        Upload <code class="text-zinc-200 bg-zinc-800/90 border border-zinc-700/70 px-1.5 py-0.5 rounded">watch-history.json</code> from Google Takeout and get your Wrapped-style stories in seconds.
       </p>
     </div>
 
-    <!-- Dropzone (главное действие) -->
+    <!-- Dropzone -->
     <label id="drop-zone"
       class="group block border-2 border-dashed border-zinc-700/90 hover:border-rose-500 active:scale-[0.99] transition-all duration-300 rounded-3xl p-7 sm:p-8 cursor-pointer bg-zinc-900/60 backdrop-blur-xl shadow-2xl hover:shadow-rose-500/10">
       <input type="file" id="file-input" accept=".json" class="hidden" />
@@ -295,7 +474,7 @@
       </div>
     </label>
 
-    <!-- Выбор года (кастомный дропдаун в стиле сайта) + Гайд -->
+    <!-- Custom Year Dropdown + Guide Button -->
     <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
       <div id="year-dropdown" class="relative z-30">
         <input type="hidden" id="year-select" value="2026" />
@@ -329,6 +508,7 @@
           </button>
         </div>
       </div>
+
       <a href="/guide.html" id="open-guide-link"
         class="flex-1 sm:flex-none inline-flex items-center justify-center px-4 py-2.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs sm:text-sm font-bold text-rose-200 transition" data-i18n="whereFile">
         📖 How to get the file? (1 min)
@@ -336,8 +516,7 @@
     </div>
 
     <div class="flex items-center justify-center gap-4 text-xs text-zinc-400">
-      <button id="demo-btn"
-        class="hover:text-white underline underline-offset-4 transition py-1" data-i18n="demoBtn">
+      <button id="demo-btn" class="hover:text-white underline underline-offset-4 transition py-1" data-i18n="demoBtn">
         ✨ Try demo data
       </button>
       <span class="text-zinc-700">•</span>
@@ -348,19 +527,16 @@
       </a>
     </div>
 
-    <!-- Настройки (ненавязчиво внизу) -->
-    <details
-      class="text-left bg-zinc-900/45 backdrop-blur-md border border-zinc-800/80 rounded-2xl px-4 py-2.5 text-xs text-zinc-400 opacity-75 hover:opacity-100 transition">
-      <summary
-        class="cursor-pointer select-none font-semibold text-zinc-400 hover:text-zinc-200 transition flex items-center justify-between">
+    <!-- Settings -->
+    <details class="text-left bg-zinc-900/45 backdrop-blur-md border border-zinc-800/80 rounded-2xl px-4 py-2.5 text-xs text-zinc-400 opacity-75 hover:opacity-100 transition">
+      <summary class="cursor-pointer select-none font-semibold text-zinc-400 hover:text-zinc-200 transition flex items-center justify-between">
         <span data-i18n="settingsTitle">⚙️ Channel avatars & watch time</span>
         <span class="text-[11px] text-zinc-500" data-i18n="settingsHint">settings</span>
       </summary>
       <div class="mt-3 space-y-3 border-t border-zinc-800/80 pt-3">
         <label class="flex items-center justify-between gap-3 cursor-pointer">
           <span class="text-zinc-300" data-i18n="loadAvatarsLabel">Load YouTube channel avatars</span>
-          <input type="checkbox" id="load-avatars-toggle" checked
-            class="accent-rose-500 w-4 h-4 rounded cursor-pointer" />
+          <input type="checkbox" id="load-avatars-toggle" checked class="accent-rose-500 w-4 h-4 rounded cursor-pointer" />
         </label>
         <div class="space-y-1">
           <label for="avatar-worker-url" class="block text-zinc-400" data-i18n-html="workerUrlLabel">
@@ -377,9 +553,7 @@
             class="w-full bg-zinc-950/80 border border-zinc-700/80 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:border-rose-500 transition" />
         </div>
         <div class="flex items-center justify-between gap-3">
-          <label for="avg-video-mins" class="text-zinc-400" data-i18n="avgVideoMinsLabel">
-            Single video duration (min)
-          </label>
+          <label for="avg-video-mins" class="text-zinc-400" data-i18n="avgVideoMinsLabel">Single video duration (min)</label>
           <input type="number" id="avg-video-mins" min="1" max="120" value="10"
             class="w-20 bg-zinc-950/80 border border-zinc-700/80 rounded-xl px-2.5 py-1 text-xs font-semibold text-white text-center focus:outline-none focus:border-rose-500 transition" />
         </div>
@@ -394,104 +568,38 @@
     </div>
   </div>
 
-  <!-- ЭКРАН КАРТОЧЕК (STORIES) -->
-  <div id="recap-screen" class="hidden w-full max-w-[400px] sm:max-w-md flex flex-col items-center space-y-3">
-    <!-- Прогресс-бар сторис + Пауза (ничем не перекрывается!) -->
-    <div class="w-full flex items-center gap-2.5 px-0.5">
-      <div id="progress-bars" class="flex-1 flex gap-1.5"></div>
-      <button id="autoplay-btn" type="button" title="Pause / Autoplay"
-        class="w-8 h-8 rounded-full bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/60 flex items-center justify-center text-xs font-bold text-zinc-100 transition shrink-0">
-        ⏸
-      </button>
-    </div>
+  <!-- ==================== FULLSCREEN STORIES STAGE ==================== -->
+  <div id="recap-screen" class="hidden fixed inset-0 z-30 flex items-center justify-center">
+    <button id="prev-btn" type="button" class="desk-nav left-6" aria-label="Previous">‹</button>
 
-    <!-- Карточка -->
-    <div id="story-card"
-      class="story-card w-full rounded-3xl p-5 sm:p-7 flex flex-col justify-between shadow-2xl relative overflow-hidden select-none">
-      <!-- Контент рендерится через JS -->
-    </div>
+    <div id="story-stage" class="recap-stage theme-paper">
+      <!-- Progress bars -->
+      <div id="progress-bars" class="story-bars no-export"></div>
 
-    <!-- Управление (удобно одной рукой на телефоне) -->
-    <div class="w-full flex items-center justify-between gap-2">
-      <button id="prev-btn"
-        class="h-11 px-4 rounded-2xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/60 text-sm font-bold transition shrink-0" data-i18n="prevBtn">
-        ← Back
-      </button>
-      <button id="download-btn"
-        class="flex-1 h-11 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-600/25 text-sm font-bold transition flex items-center justify-center gap-1.5" data-i18n="downloadBtn">
-        📸 Save PNG
-      </button>
-      <button id="next-btn"
-        class="h-11 px-4 rounded-2xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/60 text-sm font-bold transition shrink-0" data-i18n="nextBtn">
-        Next →
-      </button>
-    </div>
-
-    <button id="reset-btn" class="text-xs text-zinc-400 hover:text-white py-1 transition" data-i18n="resetBtn">
-      Upload another file
-    </button>
-  </div>
-
-  <!-- МОДАЛЬНОЕ ОКНО: ГАЙД КАК СКАЧАТЬ ТОЛЬКО watch-history.json -->
-  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-md">
-    <div class="modal-sheet-in w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto bg-zinc-900 border border-zinc-700/80 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl text-left space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-bold text-emerald-300 mb-1.5" data-i18n="guideBadge">
-            ⚡ Only ~2–20 MB • Not your whole YouTube
-          </div>
-          <h2 class="text-lg sm:text-xl font-black text-white leading-tight" data-i18n="guideTitle">
-            How to export only watch-history.json
-          </h2>
+      <!-- Top Chrome inside story -->
+      <div class="story-chrome no-export" data-interactive="true">
+        <div class="chrome-brand">
+          <span style="display:inline-grid;place-items:center;width:4.6cqw;height:3.3cqw;border-radius:1cqw;background:#FF0033;color:#fff;font-size:2.2cqw;">▶</span>
+          <span id="chrome-year-label">OPEN RECAP</span>
         </div>
-        <button type="button" id="close-guide-btn" aria-label="Close"
-          class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center text-sm font-bold shrink-0 transition">
-          ✕
-        </button>
+        <div class="chrome-btns">
+          <button id="autoplay-btn" type="button" class="chrome-btn" title="Pause / Autoplay">⏸</button>
+          <button id="download-btn" type="button" class="chrome-btn" title="Save / Share PNG">📸</button>
+          <button id="reset-btn" type="button" class="chrome-btn" title="Upload another file">✕</button>
+        </div>
       </div>
 
-      <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200 leading-relaxed" data-i18n-html="guideWarning">
-        <strong>Important:</strong> By default Google Takeout tries to export <em>all</em> your videos & data (tens of GB). Follow steps 1–4 below to download <strong>only</strong> your watch history in 1–2 minutes.
-      </div>
+      <!-- Background decorative shapes -->
+      <div id="stage-shapes" class="bg-shapes"></div>
 
-      <ol class="space-y-2.5 text-xs sm:text-sm text-zinc-200">
-        <li class="flex gap-3 bg-zinc-950/60 border border-zinc-800/90 rounded-2xl p-3">
-          <span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-300 font-black text-xs flex items-center justify-center shrink-0">1</span>
-          <div class="leading-relaxed" data-i18n-html="guideStep1">Open <strong>takeout.google.com</strong> and click <strong>Deselect all</strong> at the top.</div>
-        </li>
-        <li class="flex gap-3 bg-zinc-950/60 border border-zinc-800/90 rounded-2xl p-3">
-          <span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
-          <div class="leading-relaxed" data-i18n-html="guideStep2">Scroll down to <strong>YouTube and YouTube Music</strong> and check the box.</div>
-        </li>
-        <li class="flex gap-3 bg-zinc-950/60 border border-zinc-800/90 rounded-2xl p-3">
-          <span class="w-6 h-6 rounded-full bg-amber-500/25 text-amber-300 font-black text-xs flex items-center justify-center shrink-0">3</span>
-          <div class="leading-relaxed" data-i18n-html="guideStep3">Click <strong>All YouTube data included</strong> → click <strong>Deselect all</strong> → check <strong>ONLY history</strong> → <strong>OK</strong>.</div>
-        </li>
-        <li class="flex gap-3 bg-zinc-950/60 border border-zinc-800/90 rounded-2xl p-3">
-          <span class="w-6 h-6 rounded-full bg-sky-500/25 text-sky-300 font-black text-xs flex items-center justify-center shrink-0">4</span>
-          <div class="leading-relaxed" data-i18n-html="guideStep4">Click <strong>Multiple formats</strong> → next to <strong>History</strong>, change <code>HTML</code> to <strong><code>JSON</code></strong> → <strong>OK</strong>.</div>
-        </li>
-        <li class="flex gap-3 bg-zinc-950/60 border border-zinc-800/90 rounded-2xl p-3">
-          <span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-300 font-black text-xs flex items-center justify-center shrink-0">5</span>
-          <div class="leading-relaxed" data-i18n-html="guideStep5">Scroll to the bottom → <strong>Next step</strong> → <strong>Create export</strong>. Google emails the link in 1–3 min.</div>
-        </li>
-        <li class="flex gap-3 bg-zinc-950/60 border border-zinc-800/90 rounded-2xl p-3">
-          <span class="w-6 h-6 rounded-full bg-emerald-500/25 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">6</span>
-          <div class="leading-relaxed" data-i18n-html="guideStep6">Unzip the archive and upload:<br /><code class="text-[11px] text-emerald-300 bg-zinc-900 px-1.5 py-0.5 rounded break-all">Takeout / YouTube and YouTube Music / history / watch-history.json</code></div>
-        </li>
-      </ol>
+      <!-- Film grain -->
+      <div class="stage-grain"></div>
 
-      <div class="flex flex-col sm:flex-row gap-2 pt-1">
-        <a href="https://takeout.google.com/settings/takeout/custom/youtube" target="_blank" rel="noopener noreferrer"
-          class="flex-1 text-center px-4 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-bold text-white shadow-lg shadow-rose-600/25 transition" data-i18n="guideOpenTakeout">
-          Open Google Takeout (YouTube) ↗
-        </a>
-        <button type="button" id="close-guide-btn-bottom"
-          class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-semibold text-zinc-200 transition" data-i18n="guideClose">
-          Got it
-        </button>
-      </div>
+      <!-- Active Slide Content -->
+      <div id="story-card" class="slide-body"></div>
     </div>
+
+    <button id="next-btn" type="button" class="desk-nav right-6" aria-label="Next">›</button>
   </div>
 
   <script>
@@ -501,12 +609,16 @@
     const loadingMsg = document.getElementById('loading-msg');
     const uploadScreen = document.getElementById('upload-screen');
     const recapScreen = document.getElementById('recap-screen');
+    const storyStage = document.getElementById('story-stage');
+    const stageShapes = document.getElementById('stage-shapes');
     const storyCard = document.getElementById('story-card');
     const progressBars = document.getElementById('progress-bars');
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
     const downloadBtn = document.getElementById('download-btn');
     const autoplayBtn = document.getElementById('autoplay-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const chromeYearLabel = document.getElementById('chrome-year-label');
     const loadAvatarsToggle = document.getElementById('load-avatars-toggle');
     const avatarWorkerUrlInput = document.getElementById('avatar-worker-url');
     const ytApiKeyInput = document.getElementById('yt-api-key');
@@ -515,12 +627,12 @@
     const blob2 = document.getElementById('blob-2');
     const confettiCanvas = document.getElementById('confetti-canvas');
 
-    const SLIDE_DURATION = 5500;
+    const SLIDE_DURATION = 6500;
     const AVATAR_CACHE_STORAGE_KEY = 'oyr_avatar_cache_v1';
     const AVATAR_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
     let slides = [];
     let currentSlide = 0;
-    let navDirection = 'next';
     let isAutoplayPaused = false;
     let isHolding = false;
     let slideElapsedMs = 0;
@@ -531,36 +643,30 @@
     let currentAnalysisRunId = 0;
     let authorsSortMode = 'hours';
     let authorsExcludeShorts = true;
-    let lastRecapAuthorsContext = null;
+    let posterThemeIdx = 0;
+    let quizAnswered = false;
+    let lastRecapCtx = null;
     let lastRawItems = null;
 
-    // Мультиязычность: EN по умолчанию для всех стран, UK автоматически для Украины (UA)
+    const POSTER_THEMES = [
+      { id: 'theme-ytred', swatch: '#E6002E', bg: '#E6002E', accent: '#FFD600' },
+      { id: 'theme-noir', swatch: '#141418', bg: '#101014', accent: '#FF2E88' },
+      { id: 'theme-lime', swatch: '#C8FF2E', bg: '#C8FF2E', accent: '#11120D' },
+      { id: 'theme-paper', swatch: '#F4EFE6', bg: '#F4EFE6', accent: '#E6002E' }
+    ];
+
+    // ==================== I18N (EN default, UK auto for UA) ====================
     const I18N = {
       en: {
         locale: 'en-US',
         badge: '100% local in browser',
-        subtitle: 'Official Recap unavailable in your region? Upload <code class="text-zinc-200 bg-zinc-800/90 border border-zinc-700/70 px-1.5 py-0.5 rounded">watch-history.json</code> from Google Takeout and get your stats in seconds.',
+        subtitle: 'Upload <code class="text-zinc-200 bg-zinc-800/90 border border-zinc-700/70 px-1.5 py-0.5 rounded">watch-history.json</code> from Google Takeout and get your Wrapped-style stories in seconds.',
         yearLabel: 'Stats year:',
         yearAll: 'All time',
         dropTitle: 'Drop watch-history.json here',
-        dropSub: 'or click to choose a file from your device',
+        dropSub: 'or tap to choose a file from your device',
         demoBtn: '✨ Try demo data',
-        sampleBtn: 'Download sample JSON',
         whereFile: '📖 How to get the file? (1 min)',
-        guideBadge: '⚡ Only ~2–20 MB • Not your whole YouTube',
-        guideTitle: 'How to export ONLY watch-history.json',
-        guideWarning: '<strong>Important:</strong> By default Google Takeout exports <em>all</em> your uploaded videos & data (tens of GB). Follow steps 1–4 to download <strong>only</strong> watch history in 1–2 minutes.',
-        guideStep1: 'Click <strong>Open Google Takeout (YouTube)</strong> below — it automatically selects only YouTube.',
-        guideStep2: 'Click <strong>All YouTube data included</strong> → click <strong>Deselect all</strong> → check <strong>ONLY history</strong> → <strong>OK</strong>.',
-        guideStep3: 'Click <strong>Multiple formats</strong> → next to <strong>History</strong>, switch <code>HTML</code> to <strong><code>JSON</code></strong> → <strong>OK</strong>.',
-        guideStep4: 'Scroll down → <strong>Next step</strong> → <strong>Create export</strong>. Google emails the download link in 1–3 min.',
-        guideStep5: 'Download & unzip the archive on your phone or PC (Files app on iPhone/Android opens ZIP natively).',
-        guideStep6: 'Upload this file here:<br /><code class="text-[11px] text-emerald-300 bg-zinc-900 px-1.5 py-0.5 rounded break-all">Takeout / YouTube and YouTube Music / history / watch-history.json</code>',
-        guideOpenTakeout: 'Open Google Takeout (YouTube) ↗',
-        guideClose: 'Got it',
-        savingMsg: 'Saving...',
-        errExportLib: 'PNG export library failed to load. Check your internet connection.',
-        errExportFailed: 'Failed to save card as PNG.',
         settingsTitle: '⚙️ Channel avatars & watch time',
         settingsHint: 'settings',
         loadAvatarsLabel: 'Load YouTube channel avatars',
@@ -570,100 +676,90 @@
         avgVideoMinsLabel: 'Single video duration (min)',
         timeMethodHint: 'Watch time is estimated from gaps between views (up to 25 min for videos, 1.5 min for Shorts, 6 min for YouTube Music).',
         loadingMsg: 'Analyzing watch history...',
-        prevBtn: '← Back',
-        downloadBtn: '📸 Save PNG',
-        nextBtn: 'Next →',
-        resetBtn: 'Upload another file',
-        autoplayTitle: 'Pause / Autoplay',
         errReadJson: 'Failed to read JSON. Make sure you selected watch-history.json.',
         errReadFile: 'Could not read the file from your device.',
         errNoViews: 'No views found for this period ({period}). Try another year.',
+        errExportLib: 'PNG export library failed to load. Check your internet connection.',
+        errExportFailed: 'Failed to save card as PNG.',
         untitled: 'Untitled',
         minUnit: 'min',
         hourUnit: 'h',
         videosWord: 'videos',
         daysShort: 'd',
-        viewsThisPeriod: 'views in this period',
+        // Slide 1
+        s1Kicker: '01 / TOTAL PLAYBACK',
+        s1Sub: 'videos & tracks played',
         vsYear: 'vs {year}',
-        videosBadge: 'videos',
-        musicBadge: 'Music',
-        activeDaysBadge: 'active days',
-        tapHint: 'Tap right or swipe →',
-        topAuthors: 'Top 5 Creators',
+        s1FunLotr: '≈ watching Lord of the Rings trilogy {n}×',
+        s1FunFlight: '≈ {n} flights around the Earth',
+        s1FunMovies: '≈ {n} full-length movies',
+        s1TapHint: 'Tap right or swipe to continue →',
+        // Slide 2 (Quiz)
+        s2Kicker: '02 / QUICK QUIZ',
+        s2Title: 'Who owned your screen this year?',
+        s2Sub: 'Tap your #1 most-watched creator:',
+        s2Right: 'Spot on! 🎯 You know yourself well.',
+        s2Wrong: 'Plot twist! It was actually {name} 👀',
+        // Slide 3 (Top 5)
+        s3Kicker: '03 / TOP 5 CREATORS',
         sortHours: '⏱ Hours',
         sortVideos: '🎬 Videos',
         noShorts: 'No Shorts',
         plusShorts: '+ Shorts',
-        avatarsOff: 'Avatars off',
-        avatarsLoading: '⏳ Avatars...',
-        avatarsRefresh: '🔄 Avatars',
-        avatarsRefreshTitle: 'Load / refresh channel avatars',
         noChannelData: 'No channel data',
-        timeEstNote: '≈ time estimated from view gaps',
-        noShortsNote: 'Excluding Shorts & YouTube Music • ',
-        formatsHeader: 'Formats',
-        balanceLabel: 'Your YouTube balance',
-        balanceShorts: 'Scroll King 📱',
+        // Slide 4 (Formats)
+        s4Kicker: '04 / FORMATS & SHORTS',
+        balanceShorts: 'Scroll Machine 📱',
         balanceMusic: 'Background Audiophile 🎧',
-        balanceLong: 'Long-Form Lover 🎬',
-        fmtVideo: '🎬 Videos',
-        fmtShorts: '📱 Shorts',
-        fmtMusic: '🎵 Music',
-        pcsShort: 'views',
+        balanceLong: 'Long-Form Connoisseur 🎬',
+        fmtVideo: 'Videos',
+        fmtShorts: 'Shorts',
+        fmtMusic: 'Music',
         recordShortsTitle: '🔥 Record Shorts Marathon',
-        noShortsMarathon: 'No Shorts marathons detected',
+        noShortsMarathon: 'No long Shorts marathons detected',
         shortsInRow: '{count} Shorts in a row (~{mins} min) • {date} at {time}',
-        shortsDetectNote: 'Shorts detected by scroll sessions (4+ videos ≤75s apart) & tags',
-        onRepeatHeader: 'On Repeat',
-        mostRewatchedLabel: 'The video you came back to the most',
-        openedLabel: '🔁 Opened',
-        topMusicArtistLabel: '🎵 Top #1 in YouTube Music:',
+        shortsDetectNote: 'Detected via scroll sessions (4+ clips ≤75s apart) & tags',
+        // Slide 5 (Eras + Repeat)
+        s5Kicker: '05 / YOUR YOUTUBE ERAS',
+        s5Title: 'How your year evolved',
+        seasons: ['Winter ❄️', 'Spring 🌱', 'Summer ☀️', 'Autumn 🍂'],
+        mostRewatched: '🔁 Most Rewatched',
+        topMusicArtist: '🎵 #1 in YouTube Music',
         playsShort: 'plays',
-        rhythmHeader: 'Your Rhythm',
-        archDay: 'Daytime Viewer ☀️',
-        archDayDesc: 'Your viewing peak happens right in the middle of the day.',
-        archNight: 'Night Owl 🦉',
-        archNightDesc: 'The best content starts right around midnight.',
-        archMorning: 'Early Bird ☕',
-        archMorningDesc: 'You turn on YouTube together with your morning coffee.',
-        archEvening: 'Evening Chill 🛋️',
-        archEveningDesc: 'The ideal way to unwind after a long day.',
+        // Slide 6 (Heatmap)
+        s6Kicker: '06 / 365-DAY PULSE',
+        s6Title: 'Your year in pixels',
         peakHourLabel: 'Peak hour',
         maxStreakLabel: 'Max streak',
-        hourlyActivity: 'Hourly activity (00–23)',
-        recordDayLabel: '🔥 Record:',
-        pulseHeader: 'Year Pulse',
-        peakMonthLabel: 'Peak month',
-        daysWithYt: 'Days with YouTube',
-        videosPerDay: 'Videos per day',
-        monthsShort: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
-        monthsFull: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+        recordDayLabel: '🔥 Busiest day:',
+        monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        // Slide 7 (DNA)
+        s7Kicker: '07 / YOUTUBE DNA',
+        dnaNight: 'Night', dnaDay: 'Day',
+        dnaShorts: 'Shorts', dnaLong: 'Long',
+        dnaExplorer: 'Explorer', dnaFan: 'Loyal',
+        dnaMusic: 'Music', dnaVideo: 'Video',
+        dnaDesc: 'You watched {channels} unique channels across {days} active days.',
+        // Slide 8 (Final Poster)
+        s8Kicker: 'MY YOUTUBE RECAP',
+        s8TopCreators: 'TOP CREATORS',
+        s8WatchTime: 'WATCH TIME',
+        s8TotalViews: 'TOTAL PLAYS',
+        s8Streak: 'MAX STREAK',
+        s8Dna: 'DNA CODE',
+        s8SaveBtn: '📸 Save / Share Poster',
+        s8Saving: 'Saving...'
       },
       uk: {
         locale: 'uk-UA',
         badge: '100% локально в браузері',
-        subtitle: 'Офіційний Recap недоступний у твоєму регіоні? Завантаж <code class="text-zinc-200 bg-zinc-800/90 border border-zinc-700/70 px-1.5 py-0.5 rounded">watch-history.json</code> з Google Takeout і отримай підсумки за кілька секунд.',
+        subtitle: 'Завантаж <code class="text-zinc-200 bg-zinc-800/90 border border-zinc-700/70 px-1.5 py-0.5 rounded">watch-history.json</code> з Google Takeout і отримай підсумки у стилі Wrapped за секунди.',
         yearLabel: 'Рік статистики:',
         yearAll: 'За весь час',
         dropTitle: 'Перетягни watch-history.json сюди',
         dropSub: 'або натисни, щоб вибрати файл із пристрою',
         demoBtn: '✨ Спробувати на демо-даних',
-        sampleBtn: 'Завантажити приклад JSON',
         whereFile: '📖 Як дістати файл? (1 хв)',
-        guideBadge: '⚡ Лише ~2–20 МБ • Без гігабайтів відео',
-        guideTitle: 'Як скачати ТІЛЬКИ історію переглядів',
-        guideWarning: '<strong>Важливо:</strong> За замовчуванням Google Takeout намагається вивантажити <em>усі</em> твої відео та дані (десятки ГБ). Зроби кроки 1–3, щоб скачати <strong>лише</strong> історію за 1–2 хвилини.',
-        guideStep1: 'Натисни <strong>Відкрити Google Takeout (YouTube)</strong> нижче — YouTube вже буде вибраний автоматично.',
-        guideStep2: 'Натисни <strong>Усі дані YouTube</strong> → <strong>Зняти всі позначки</strong> → залиш галочку <strong>ТІЛЬКИ на «Історія» (history)</strong> → <strong>OK</strong>.',
-        guideStep3: 'Натисни <strong>Кілька форматів</strong> → навпроти <strong>Історія</strong> зміни <code>HTML</code> на <strong><code>JSON</code></strong> → <strong>OK</strong>.',
-        guideStep4: 'Прокрути вниз → <strong>Наступний крок</strong> → <strong>Створити експорт</strong>. Лист із посиланням прийде за 1–3 хв.',
-        guideStep5: 'Завантаж та розпакуй ZIP (на iPhone/Android достатньо просто натиснути на ZIP у додатку «Файли»).',
-        guideStep6: 'Завантаж сюди файл:<br /><code class="text-[11px] text-emerald-300 bg-zinc-900 px-1.5 py-0.5 rounded break-all">Takeout / YouTube і YouTube Music / історія / історія-переглядів.json</code>',
-        guideOpenTakeout: 'Відкрити Google Takeout (YouTube) ↗',
-        guideClose: 'Зрозуміло',
-        savingMsg: 'Збереження...',
-        errExportLib: 'Бібліотека експорту PNG не завантажилась. Перевір інтернет.',
-        errExportFailed: 'Не вдалося зберегти картку у PNG.',
         settingsTitle: '⚙️ Аватарки каналів та підрахунок годин',
         settingsHint: 'налаштування',
         loadAvatarsLabel: 'Завантажувати аватарки каналів з YouTube',
@@ -673,74 +769,79 @@
         avgVideoMinsLabel: 'Тривалість одиночного відео (хв)',
         timeMethodHint: 'Години рахуються за інтервалами між переглядами (до 25 хв для відео, 1.5 хв для Shorts, 6 хв для YouTube Music).',
         loadingMsg: 'Аналізуємо історію переглядів...',
-        prevBtn: '← Назад',
-        downloadBtn: '📸 Зберегти PNG',
-        nextBtn: 'Далі →',
-        resetBtn: 'Завантажити інший файл',
-        autoplayTitle: 'Пауза / Автоперемикання',
-        errReadJson: 'Помилка читання JSON. Переконайся, що вибрано файл watch-history.json.',
+        errReadJson: 'Помилка читання JSON. Переконайся, що вибрано watch-history.json.',
         errReadFile: 'Не вдалося прочитати файл із пристрою.',
         errNoViews: 'За обраний період ({period}) переглядів не знайдено. Спробуй інший рік.',
+        errExportLib: 'Бібліотека експорту PNG не завантажилась. Перевір інтернет.',
+        errExportFailed: 'Не вдалося зберегти картку у PNG.',
         untitled: 'Без назви',
         minUnit: 'хв',
         hourUnit: 'год',
         videosWord: 'відео',
         daysShort: 'дн.',
-        viewsThisPeriod: 'переглядів за цей період',
+        // Slide 1
+        s1Kicker: '01 / УСЬОГО ЗА ПЕРІОД',
+        s1Sub: 'відео та треків переглянуто',
         vsYear: 'до {year}',
-        videosBadge: 'відео',
-        musicBadge: 'Музика',
-        activeDaysBadge: 'активних дн.',
-        tapHint: 'Тапни справа або свайпай →',
-        topAuthors: 'Топ-5 авторів',
+        s1FunLotr: '≈ трилогія «Володар перснів» {n}×',
+        s1FunFlight: '≈ {n} перельотів навколо Землі',
+        s1FunMovies: '≈ {n} повнометражних фільмів',
+        s1TapHint: 'Тапни справа або свайпай далі →',
+        // Slide 2 (Quiz)
+        s2Kicker: '02 / МІНІ-КВІЗ',
+        s2Title: 'Хто захопив твій екран цього року?',
+        s2Sub: 'Вгадай свій #1 канал за переглядами:',
+        s2Right: 'У яблучко! 🎯 Ти себе добре знаєш.',
+        s2Wrong: 'Сюрприз! Насправді це {name} 👀',
+        // Slide 3 (Top 5)
+        s3Kicker: '03 / ТОП-5 АВТОРІВ',
         sortHours: '⏱ Години',
         sortVideos: '🎬 Відео',
         noShorts: 'Без Shorts',
         plusShorts: '+ Shorts',
-        avatarsOff: 'Ави вимк.',
-        avatarsLoading: '⏳ Ави...',
-        avatarsRefresh: '🔄 Ави',
-        avatarsRefreshTitle: 'Завантажити / оновити ави каналів',
         noChannelData: 'Немає даних про канали',
-        timeEstNote: '≈ час оцінено за інтервалами переглядів',
-        noShortsNote: 'Без Shorts та YouTube Music • ',
-        formatsHeader: 'Формати',
-        balanceLabel: 'Твій баланс YouTube',
+        // Slide 4 (Formats)
+        s4Kicker: '04 / ФОРМАТИ ТА SHORTS',
         balanceShorts: 'Король скролу 📱',
         balanceMusic: 'Меломан на фоні 🎧',
         balanceLong: 'Поціновувач довгих відео 🎬',
-        fmtVideo: '🎬 Відео',
-        fmtShorts: '📱 Shorts',
-        fmtMusic: '🎵 Музика',
-        pcsShort: 'шт.',
+        fmtVideo: 'Відео',
+        fmtShorts: 'Shorts',
+        fmtMusic: 'Музика',
         recordShortsTitle: '🔥 Рекордний марафон Shorts',
-        noShortsMarathon: 'Коротких марафонів не зафіксовано',
+        noShortsMarathon: 'Довгих марафонів Shorts не зафіксовано',
         shortsInRow: '{count} Shorts поспіль (~{mins} хв) • {date} о {time}',
-        shortsDetectNote: 'Shorts визначено за скрол-сесіями (4+ відео поспіль ≤75с) та тегами',
-        onRepeatHeader: 'На репіті',
-        mostRewatchedLabel: 'Ролик, до якого ти повертався найчастіше',
-        openedLabel: '🔁 Відкрито',
-        topMusicArtistLabel: '🎵 Топ-1 у YouTube Music:',
+        shortsDetectNote: 'Визначено за скрол-сесіями (4+ ролики ≤75с) та тегами',
+        // Slide 5 (Eras + Repeat)
+        s5Kicker: '05 / ТВОЇ ЕРИ РОКУ',
+        s5Title: 'Як змінювались твої смаки',
+        seasons: ['Зима ❄️', 'Весна 🌱', 'Літо ☀️', 'Осінь 🍂'],
+        mostRewatched: '🔁 На репіті',
+        topMusicArtist: '🎵 #1 у YouTube Music',
         playsShort: 'просл.',
-        rhythmHeader: 'Твій ритм',
-        archDay: 'Денний глядач ☀️',
-        archDayDesc: 'Твій пік переглядів припадає на розпал дня.',
-        archNight: 'Нічна сова 🦉',
-        archNightDesc: 'Найцікавіший контент починається ближче до півночі.',
-        archMorning: 'Рання пташка ☕',
-        archMorningDesc: 'Ти вмикаєш YouTube разом із ранковою кавою.',
-        archEvening: 'Вечірній чіл 🛋️',
-        archEveningDesc: 'Ідеальний спосіб перезавантажитись після дня.',
+        // Slide 6 (Heatmap)
+        s6Kicker: '06 / КАЛЕНДАР РОКУ',
+        s6Title: 'Твій рік у пікселях',
         peakHourLabel: 'Пікова година',
         maxStreakLabel: 'Макс. стрік',
-        hourlyActivity: 'Активність по годинах (00–23)',
-        recordDayLabel: '🔥 Рекорд:',
-        pulseHeader: 'Пульс року',
-        peakMonthLabel: 'Пік припав на',
-        daysWithYt: 'Днів з YouTube',
-        videosPerDay: 'Відео за день',
-        monthsShort: ['С', 'Л', 'Б', 'К', 'Т', 'Ч', 'Л', 'С', 'В', 'Ж', 'Л', 'Г'],
-        monthsFull: ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень']
+        recordDayLabel: '🔥 Найактивніший день:',
+        monthsShort: ['Січ', 'Лют', 'Бер', 'Кві', 'Тра', 'Чер', 'Лип', 'Сер', 'Вер', 'Жов', 'Лис', 'Гру'],
+        // Slide 7 (DNA)
+        s7Kicker: '07 / YOUTUBE ДНК',
+        dnaNight: 'Ніч', dnaDay: 'День',
+        dnaShorts: 'Shorts', dnaLong: 'Довгі',
+        dnaExplorer: 'Дослідник', dnaFan: 'Фанат',
+        dnaMusic: 'Музика', dnaVideo: 'Відео',
+        dnaDesc: 'Ти дивився {channels} різних каналів протягом {days} активних днів.',
+        // Slide 8 (Final Poster)
+        s8Kicker: 'МІЙ YOUTUBE RECAP',
+        s8TopCreators: 'ТОП АВТОРИ',
+        s8WatchTime: 'ЧАС ПЕРЕГЛЯДУ',
+        s8TotalViews: 'ПЕРЕГЛЯДІВ',
+        s8Streak: 'МАКС. СТРІК',
+        s8Dna: 'ДНК-КОД',
+        s8SaveBtn: '📸 Зберегти / Поділитися',
+        s8Saving: 'Збереження...'
       }
     };
 
@@ -749,9 +850,6 @@
         const saved = localStorage.getItem('oyr_lang');
         if (saved === 'en' || saved === 'uk') return saved;
       } catch (_) { }
-      if (typeof window.__CF_COUNTRY__ === 'string' && window.__CF_COUNTRY__.length === 2) {
-        return window.__CF_COUNTRY__.toUpperCase() === 'UA' ? 'uk' : 'en';
-      }
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
         const nav = (navigator.language || '').toLowerCase();
@@ -766,15 +864,13 @@
       const dict = I18N[currentLang] || I18N.en;
       let val = dict[key] ?? I18N.en[key] ?? key;
       if (typeof val === 'string' && vars) {
-        for (const [k, v] of Object.entries(vars)) {
-          val = val.replaceAll(`{${k}}`, String(v));
-        }
+        for (const [k, v] of Object.entries(vars)) val = val.replaceAll(`{${k}}`, String(v));
       }
       return val;
     }
 
     function applyLanguage(lang, persist = false) {
-      currentLang = (lang === 'uk') ? 'uk' : 'en';
+      currentLang = lang === 'uk' ? 'uk' : 'en';
       document.documentElement.lang = currentLang;
       if (persist) {
         try { localStorage.setItem('oyr_lang', currentLang); } catch (_) { }
@@ -787,23 +883,23 @@
         btn.classList.toggle('text-zinc-400', !active);
       });
       document.querySelectorAll('[data-i18n]').forEach(el => {
-        el.textContent = t(el.dataset.i18n);
+        const val = t(el.dataset.i18n);
+        if (typeof val === 'string') el.textContent = val;
       });
       document.querySelectorAll('[data-i18n-html]').forEach(el => {
-        el.innerHTML = t(el.dataset.i18nHtml);
+        const val = t(el.dataset.i18nHtml);
+        if (typeof val === 'string') el.innerHTML = val;
       });
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-        el.placeholder = t(el.dataset.i18nPlaceholder);
+        const val = t(el.dataset.i18nPlaceholder);
+        if (typeof val === 'string') el.placeholder = val;
       });
-      if (autoplayBtn) autoplayBtn.title = t('autoplayTitle');
       const yearLabelEl = document.getElementById('year-dropdown-label');
       if (yearLabelEl && yearSelect) {
         yearLabelEl.textContent = yearSelect.value === 'all' ? t('yearAll') : yearSelect.value;
       }
-
       if (lastRawItems && !recapScreen.classList.contains('hidden')) {
-        const savedSlideIdx = currentSlide;
-        analyzeData(lastRawItems, savedSlideIdx);
+        analyzeData(lastRawItems, currentSlide);
       }
     }
 
@@ -812,7 +908,7 @@
     });
     applyLanguage(currentLang, false);
 
-    // Автоопределение страны через Cloudflare Worker /geo (UA -> uk, любая другая -> en)
+    // Geo auto-detection via Cloudflare Worker /geo
     (async () => {
       try {
         if (localStorage.getItem('oyr_lang')) return;
@@ -827,7 +923,7 @@
       } catch (_) { }
     })();
 
-    // Восстановление настроек из localStorage
+    // Restore settings
     try {
       const savedWorker = localStorage.getItem('oyr_avatar_worker_url');
       if (savedWorker) avatarWorkerUrlInput.value = savedWorker;
@@ -842,7 +938,6 @@
     avatarWorkerUrlInput.addEventListener('input', () => {
       try { localStorage.setItem('oyr_avatar_worker_url', avatarWorkerUrlInput.value.trim().replace(/\/+$/, '')); } catch (_) { }
     });
-
     ytApiKeyInput.addEventListener('input', () => {
       try { localStorage.setItem('oyr_yt_api_key', ytApiKeyInput.value.trim()); } catch (_) { }
     });
@@ -855,13 +950,56 @@
       try { localStorage.setItem('oyr_load_avatars', loadAvatarsToggle.checked ? '1' : '0'); } catch (_) { }
     });
 
-    // Drag & Drop с анимацией свечения
+    // Custom Year Dropdown
+    const yearDropdown = document.getElementById('year-dropdown');
+    const yearDropdownBtn = document.getElementById('year-dropdown-btn');
+    const yearDropdownMenu = document.getElementById('year-dropdown-menu');
+    const yearDropdownLabel = document.getElementById('year-dropdown-label');
+    const yearDropdownArrow = document.getElementById('year-dropdown-arrow');
+
+    function closeYearDropdown() {
+      yearDropdownMenu.classList.add('hidden');
+      yearDropdownBtn.setAttribute('aria-expanded', 'false');
+      yearDropdownArrow.classList.remove('rotate-180');
+    }
+
+    function setSelectedYear(val) {
+      yearSelect.value = val;
+      yearDropdownLabel.textContent = val === 'all' ? t('yearAll') : val;
+      document.querySelectorAll('[data-year-option]').forEach(opt => {
+        const active = opt.dataset.yearOption === val;
+        opt.classList.toggle('bg-rose-500/20', active);
+        opt.classList.toggle('text-rose-200', active);
+        opt.classList.toggle('font-bold', active);
+        opt.classList.toggle('text-zinc-200', !active);
+        opt.classList.toggle('font-semibold', !active);
+        opt.classList.toggle('hover:bg-white/10', !active);
+        const chk = opt.querySelector('[data-year-check]');
+        if (chk) chk.classList.toggle('hidden', !active);
+      });
+      closeYearDropdown();
+    }
+
+    yearDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = !yearDropdownMenu.classList.contains('hidden');
+      if (isOpen) closeYearDropdown();
+      else {
+        yearDropdownMenu.classList.remove('hidden');
+        yearDropdownBtn.setAttribute('aria-expanded', 'true');
+        yearDropdownArrow.classList.add('rotate-180');
+      }
+    });
+    document.querySelectorAll('[data-year-option]').forEach(opt => {
+      opt.addEventListener('click', (e) => { e.stopPropagation(); setSelectedYear(opt.dataset.yearOption); });
+    });
+    document.addEventListener('click', (e) => { if (!yearDropdown.contains(e.target)) closeYearDropdown(); });
+
+    // Drag & Drop
     function setDropActive(active) {
       dropZone.classList.toggle('border-rose-500', active);
       dropZone.classList.toggle('scale-[1.02]', active);
-      dropZone.classList.toggle('shadow-[0_0_40px_-8px_rgba(244,63,94,0.45)]', active);
     }
-
     dropZone.addEventListener('dragover', (e) => { e.preventDefault(); setDropActive(true); });
     dropZone.addEventListener('dragleave', () => setDropActive(false));
     dropZone.addEventListener('drop', (e) => {
@@ -869,30 +1007,20 @@
       setDropActive(false);
       if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
     });
-    fileInput.addEventListener('change', (e) => {
-      if (e.target.files[0]) processFile(e.target.files[0]);
-    });
+    fileInput.addEventListener('change', (e) => { if (e.target.files[0]) processFile(e.target.files[0]); });
 
+    // ==================== HELPERS ====================
     function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function formatLocalDateKey(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     }
 
     function pluralizeTimes(n) {
       if (currentLang !== 'uk') return n === 1 ? 'time' : 'times';
-      const mod100 = n % 100;
-      const mod10 = n % 10;
+      const mod100 = n % 100, mod10 = n % 10;
       if (mod100 >= 12 && mod100 <= 14) return 'разів';
       if (mod10 === 1) return 'раз';
       if (mod10 >= 2 && mod10 <= 4) return 'рази';
@@ -909,34 +1037,29 @@
       return `${dec} ${t('hourUnit')}`;
     }
 
+    function cleanTitle(raw) {
+      if (!raw) return t('untitled');
+      return raw.replace(/^Watched\s+/i, '').replace(/^Просмотрено видео\s+/i, '').replace(/^Переглянуто відео\s+/i, '');
+    }
+
     function getChannelInitials(name) {
       const clean = String(name || '?').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim();
       const parts = clean.split(/\s+/).filter(Boolean);
       if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-      return String(name || '?').slice(0, 1).toUpperCase();
+      return (clean.slice(0, 2) || '?').toUpperCase();
     }
 
     const AVATAR_GRADIENTS = [
-      'from-rose-500 to-orange-500',
-      'from-violet-500 to-fuchsia-500',
-      'from-cyan-500 to-blue-600',
-      'from-emerald-500 to-teal-600',
-      'from-amber-500 to-red-500',
-      'from-indigo-500 to-purple-600',
-      'from-pink-500 to-rose-600',
-      'from-sky-500 to-indigo-500'
+      'from-rose-500 to-orange-500', 'from-fuchsia-500 to-indigo-500', 'from-sky-500 to-blue-600',
+      'from-emerald-500 to-teal-600', 'from-amber-500 to-red-500', 'from-violet-500 to-purple-600'
     ];
-
     function getChannelGradient(name) {
-      let hash = 0;
-      const str = String(name || '');
-      for (let i = 0; i < str.length; i++) {
-        hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
-      }
-      return AVATAR_GRADIENTS[Math.abs(hash) % AVATAR_GRADIENTS.length];
+      let h = 0;
+      for (const ch of String(name || '')) h = ((h << 5) - h + ch.charCodeAt(0)) | 0;
+      return AVATAR_GRADIENTS[Math.abs(h) % AVATAR_GRADIENTS.length];
     }
 
+    // ==================== AVATAR LOADER (Worker -> API -> Fallback) ====================
     const avatarMemoryCache = new Map();
 
     function loadStoredAvatarCache() {
@@ -944,259 +1067,93 @@
         const raw = localStorage.getItem(AVATAR_CACHE_STORAGE_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return {};
-        const now = Date.now();
-        const cleaned = {};
+        const now = Date.now(), cleaned = {};
         for (const [k, v] of Object.entries(parsed)) {
-          if (v && typeof v.src === 'string' && v.ts && (now - v.ts < AVATAR_CACHE_TTL_MS)) {
-            cleaned[k] = v;
-          }
+          if (v && typeof v.src === 'string' && v.ts && (now - v.ts < AVATAR_CACHE_TTL_MS)) cleaned[k] = v;
         }
         return cleaned;
-      } catch (_) {
-        return {};
-      }
+      } catch (_) { return {}; }
     }
 
-    function saveStoredAvatar(cacheKey, src) {
-      if (!cacheKey || !src || !src.startsWith('data:image/')) return;
+    function saveStoredAvatar(key, src) {
       try {
         const store = loadStoredAvatarCache();
-        store[cacheKey] = { src, ts: Date.now() };
-        const entries = Object.entries(store).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 60);
+        store[key] = { src, ts: Date.now() };
+        const entries = Object.entries(store).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 45);
         localStorage.setItem(AVATAR_CACHE_STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
       } catch (_) { }
     }
 
     function parseYouTubeChannelRef(url) {
       if (!url || typeof url !== 'string') return null;
-      const idMatch = url.match(/\/channel\/(UC[a-zA-Z0-9_-]+)/);
-      if (idMatch) {
-        return {
-          kind: 'id',
-          value: idMatch[1],
-          cacheKey: `id:${idMatch[1]}`,
-          pageUrl: `https://www.youtube.com/channel/${idMatch[1]}`
-        };
-      }
-      const handleMatch = url.match(/youtube\.com\/(@[a-zA-Z0-9_.-]+)/);
-      if (handleMatch) {
-        return {
-          kind: 'handle',
-          value: handleMatch[1],
-          cacheKey: `handle:${handleMatch[1].toLowerCase()}`,
-          pageUrl: `https://www.youtube.com/${handleMatch[1]}`
-        };
-      }
-      const customMatch = url.match(/youtube\.com\/(?:c|user)\/([^/?#]+)/);
-      if (customMatch) {
-        return {
-          kind: 'url',
-          value: customMatch[1],
-          cacheKey: `url:${url}`,
-          pageUrl: url
-        };
-      }
+      try {
+        const parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
+        const parts = parsed.pathname.split('/').filter(Boolean);
+        if (parts[0] === 'channel' && parts[1]) return { kind: 'id', value: parts[1], cacheKey: `id:${parts[1]}` };
+        if (parts[0] && parts[0].startsWith('@')) return { kind: 'handle', value: parts[0].slice(1), cacheKey: `handle:${parts[0].slice(1).toLowerCase()}` };
+      } catch (_) { }
       return null;
     }
 
-    function getChannelCacheKey(channel) {
-      const ref = parseYouTubeChannelRef(channel?.url);
-      if (ref) return ref.cacheKey;
-      return `name:${channel?.name || ''}`;
+    function getChannelCacheKey(ch) {
+      const ref = parseYouTubeChannelRef(ch?.url);
+      return ref ? ref.cacheKey : `name:${ch?.name || ''}`;
     }
 
-    function extractVideoId(videoUrl) {
-      if (!videoUrl || typeof videoUrl !== 'string') return null;
-      const m = videoUrl.match(/[?&]v=([a-zA-Z0-9_-]{6,})/) || videoUrl.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
-      return m ? m[1] : null;
-    }
-
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 6500) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
+      try { return await fetch(url, { ...options, signal: controller.signal }); }
+      finally { clearTimeout(timer); }
     }
 
     function blobToDataUrl(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onloadend = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Invalid data URL'));
-        reader.onerror = () => reject(new Error('FileReader error'));
+        reader.onloadend = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Invalid'));
+        reader.onerror = () => reject(new Error('Read error'));
         reader.readAsDataURL(blob);
       });
     }
 
-    async function imageUrlToDataUrl(imgUrl) {
-      if (!imgUrl) return null;
-      const candidates = [
-        { url: imgUrl, mode: 'cors' },
-        { url: `https://corsproxy.io/?url=${encodeURIComponent(imgUrl)}`, mode: 'cors' },
-        { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(imgUrl)}`, mode: 'cors' }
-      ];
-      for (const candidate of candidates) {
-        try {
-          const res = await fetchWithTimeout(candidate.url, { mode: candidate.mode }, 6000);
-          if (!res.ok) continue;
-          const blob = await res.blob();
-          if (!blob || !blob.type.startsWith('image/')) continue;
-          const dataUrl = await blobToDataUrl(blob);
-          if (dataUrl.startsWith('data:image/')) return dataUrl;
-        } catch (_) { }
-      }
-      return null;
-    }
-
-    function extractAvatarUrlFromYouTubeHtml(html) {
-      if (!html) return null;
-      const patterns = [
-        /<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']/i,
-        /<meta\s+content=["']([^"']+)["']\s+property=["']og:image["']/i,
-        /<link\s+rel=["']image_src["']\s+href=["']([^"']+)["']/i,
-        /"avatar"\s*:\s*\{\s*"thumbnails"\s*:\s*\[\s*\{\s*"url"\s*:\s*"([^"]+)"/i,
-        /"channelMetadataRenderer"[\s\S]{0,1200}?"avatar"[\s\S]{0,400}?"url"\s*:\s*"([^"]+)"/i
-      ];
-      for (const re of patterns) {
-        const m = html.match(re);
-        if (m && m[1]) {
-          const decoded = m[1].replace(/\\u0026/g, '&').replace(/&amp;/g, '&').replace(/\\\//g, '/');
-          if (/yt3\.(googleusercontent\.com|ggpht\.com)|ggpht\.com/i.test(decoded)) {
-            return decoded.startsWith('//') ? `https:${decoded}` : decoded;
-          }
-        }
-      }
-      return null;
-    }
-
-    async function fetchTextViaCorsProxies(targetUrl) {
-      const proxies = [
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-        `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`,
-        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`
-      ];
-      try {
-        return await Promise.any(proxies.map(async (proxyUrl) => {
-          const res = await fetchWithTimeout(proxyUrl, {}, 6500);
-          if (!res.ok) throw new Error('Proxy response not ok');
-          const text = await res.text();
-          if (!text || text.length <= 500) throw new Error('Empty proxy response');
-          return text;
-        }));
-      } catch (_) {
-        return null;
-      }
-    }
-
-    async function fetchAvatarFromPublicInstances(channelId) {
-      const endpoints = [
-        async () => {
-          const res = await fetchWithTimeout(`https://inv.nadeko.net/api/v1/channels/${encodeURIComponent(channelId)}`, {}, 5500);
-          if (!res.ok) throw new Error('Invidious failed');
-          const data = await res.json();
-          const thumbs = data?.authorThumbnails;
-          if (!Array.isArray(thumbs) || thumbs.length === 0) throw new Error('No thumbs');
-          return thumbs[thumbs.length - 1].url;
-        },
-        async () => {
-          const res = await fetchWithTimeout(`https://pipedapi.kavin.rocks/channel/${encodeURIComponent(channelId)}`, {}, 5500);
-          if (!res.ok) throw new Error('Piped failed');
-          const data = await res.json();
-          if (!data?.avatarUrl) throw new Error('No avatarUrl');
-          return data.avatarUrl;
-        }
-      ];
-      try {
-        const url = await Promise.any(endpoints.map(fn => fn()));
-        if (url && typeof url === 'string') {
-          return url.startsWith('//') ? `https:${url}` : url;
-        }
-      } catch (_) { }
-      return null;
-    }
-
-    async function resolveSingleChannelAvatar(channel) {
-      let ref = parseYouTubeChannelRef(channel.url);
-
-      // Если ссылки на канал нет, пробуем узнать channelId по sampleVideoUrl
-      if (!ref && channel.sampleVideoUrl) {
-        const videoId = extractVideoId(channel.sampleVideoUrl);
-        if (videoId) {
-          const watchHtml = await fetchTextViaCorsProxies(`https://www.youtube.com/watch?v=${videoId}`);
-          const chIdMatch = watchHtml && watchHtml.match(/"channelId"\s*:\s*"(UC[a-zA-Z0-9_-]+)"/);
-          if (chIdMatch) {
-            ref = {
-              kind: 'id',
-              value: chIdMatch[1],
-              cacheKey: `id:${chIdMatch[1]}`,
-              pageUrl: `https://www.youtube.com/channel/${chIdMatch[1]}`
-            };
-          }
-        }
-      }
-
-      if (!ref) return null;
-
-      let rawAvatarUrl = null;
-      if (ref.pageUrl) {
-        const html = await fetchTextViaCorsProxies(ref.pageUrl);
-        rawAvatarUrl = extractAvatarUrlFromYouTubeHtml(html);
-      }
-
-      if (!rawAvatarUrl && ref.kind === 'id') {
-        rawAvatarUrl = await fetchAvatarFromPublicInstances(ref.value);
-      }
-
-      if (!rawAvatarUrl) return null;
-      return await imageUrlToDataUrl(rawAvatarUrl);
-    }
-
     function applyAvatarToLiveDom(channelName, src) {
       if (!src) return;
-      storyCard.querySelectorAll('[data-avatar-channel]').forEach(container => {
+      storyStage.querySelectorAll('[data-avatar-channel]').forEach(container => {
         if (container.dataset.avatarChannel !== channelName) return;
         const img = container.querySelector('img[data-avatar-img]');
-        const spinner = container.querySelector('[data-avatar-spinner]');
-        if (spinner) spinner.classList.add('hidden');
         if (img) {
-          img.onload = () => {
-            img.classList.remove('hidden');
-          };
-          img.onerror = () => {
-            img.classList.add('hidden');
-          };
+          img.onload = () => img.classList.remove('hidden');
+          img.onerror = () => img.classList.add('hidden');
           img.src = src;
         }
       });
     }
 
-    function stopAvatarLoadingIndicators(channels) {
-      const names = new Set(channels.map(c => c.name));
-      storyCard.querySelectorAll('[data-avatar-channel]').forEach(container => {
-        if (!names.has(container.dataset.avatarChannel)) return;
-        const spinner = container.querySelector('[data-avatar-spinner]');
-        if (spinner) spinner.classList.add('hidden');
-      });
-      const refreshBtn = document.getElementById('refresh-avatars-btn');
-      if (refreshBtn) refreshBtn.textContent = t('avatarsRefresh');
+    function renderChannelAvatarHtml(channel, sizeCss = 'width:9.5cqw;height:9.5cqw;', textCss = 'font-size:3cqw;') {
+      const key = getChannelCacheKey(channel);
+      const mem = avatarMemoryCache.get(key);
+      const stored = (!mem || mem.status !== 'ready') ? loadStoredAvatarCache()[key] : null;
+      const resolvedSrc = mem?.status === 'ready' ? mem.src : (stored?.src || null);
+      if (resolvedSrc && (!mem || mem.status !== 'ready')) avatarMemoryCache.set(key, { status: 'ready', src: resolvedSrc });
+      const initials = escapeHtml(getChannelInitials(channel.name));
+      const grad = getChannelGradient(channel.name);
+      const safeName = escapeHtml(channel.name);
+      return `
+        <div data-avatar-channel="${safeName}" style="${sizeCss}" class="rounded-full shrink-0 relative overflow-hidden ring-2 ring-white/30 bg-gradient-to-br ${grad} flex items-center justify-center shadow-md">
+          <span style="${textCss}" class="font-black text-white select-none">${initials}</span>
+          <img data-avatar-img ${resolvedSrc ? `src="${escapeHtml(resolvedSrc)}"` : ''} alt="${safeName}" referrerpolicy="no-referrer" class="${resolvedSrc ? '' : 'hidden'} absolute inset-0 w-full h-full object-cover" />
+        </div>
+      `;
     }
 
     async function loadChannelAvatars(channels, runId, forceRetry = false) {
       if (!loadAvatarsToggle.checked || !Array.isArray(channels) || channels.length === 0) return;
-
       const stored = loadStoredAvatarCache();
       const pending = [];
-
       for (const ch of channels) {
         const key = getChannelCacheKey(ch);
         const mem = avatarMemoryCache.get(key);
-        if (!forceRetry && mem?.status === 'ready' && mem.src) {
-          applyAvatarToLiveDom(ch.name, mem.src);
-          continue;
-        }
+        if (!forceRetry && mem?.status === 'ready' && mem.src) { applyAvatarToLiveDom(ch.name, mem.src); continue; }
         if (!forceRetry && stored[key]?.src) {
           avatarMemoryCache.set(key, { status: 'ready', src: stored[key].src });
           applyAvatarToLiveDom(ch.name, stored[key].src);
@@ -1205,26 +1162,18 @@
         avatarMemoryCache.set(key, { status: 'loading', src: null });
         pending.push({ ch, key });
       }
-
-      if (pending.length === 0) {
-        stopAvatarLoadingIndicators(channels);
-        return;
-      }
+      if (pending.length === 0) return;
 
       const customWorkerBase = avatarWorkerUrlInput.value.trim().replace(/\/+$/, '');
       const workerBase = customWorkerBase || (location.protocol.startsWith('http') ? location.origin : '');
       const apiKey = ytApiKeyInput.value.trim();
 
-      // 0. Свой Cloudflare Worker (мгновенно, без CORS и лимитов)
       if (workerBase) {
         await Promise.all(pending.map(async ({ ch, key }) => {
           if (runId !== currentAnalysisRunId) return;
           const ref = parseYouTubeChannelRef(ch.url);
           if (!ref) return;
-          const param = ref.kind === 'id'
-            ? `id=${encodeURIComponent(ref.value)}`
-            : (ref.kind === 'handle' ? `handle=${encodeURIComponent(ref.value)}` : null);
-          if (!param) return;
+          const param = ref.kind === 'id' ? `id=${encodeURIComponent(ref.value)}` : `handle=${encodeURIComponent(ref.value)}`;
           try {
             const res = await fetchWithTimeout(`${workerBase}/avatar?${param}`, { mode: 'cors' }, 6500);
             if (!res.ok) return;
@@ -1241,15 +1190,13 @@
         }));
       }
 
-      // 1. Официальный YouTube Data API v3 (если пользователь указал ключ)
-      const pendingAfterWorker = pending.filter(p => avatarMemoryCache.get(p.key)?.status !== 'ready');
-      if (apiKey && pendingAfterWorker.length > 0) {
-        const byId = pendingAfterWorker.filter(p => parseYouTubeChannelRef(p.ch.url)?.kind === 'id');
+      const remaining = pending.filter(p => avatarMemoryCache.get(p.key)?.status !== 'ready');
+      if (apiKey && remaining.length > 0) {
+        const byId = remaining.filter(p => parseYouTubeChannelRef(p.ch.url)?.kind === 'id');
         if (byId.length > 0) {
           try {
             const ids = byId.map(p => parseYouTubeChannelRef(p.ch.url).value).slice(0, 50);
-            const apiUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet&id=${encodeURIComponent(ids.join(','))}&key=${encodeURIComponent(apiKey)}`;
-            const res = await fetchWithTimeout(apiUrl, {}, 6500);
+            const res = await fetchWithTimeout(`https://www.googleapis.com/youtube/v3/channels?part=snippet&id=${encodeURIComponent(ids.join(','))}&key=${encodeURIComponent(apiKey)}`);
             if (res.ok) {
               const data = await res.json();
               const map = new Map();
@@ -1259,350 +1206,114 @@
               }
               await Promise.all(byId.map(async ({ ch, key }) => {
                 if (runId !== currentAnalysisRunId) return;
-                const refId = parseYouTubeChannelRef(ch.url).value;
-                const rawUrl = map.get(refId);
+                const rawUrl = map.get(parseYouTubeChannelRef(ch.url).value);
                 if (!rawUrl) return;
-                const finalSrc = await imageUrlToDataUrl(rawUrl);
-                if (runId !== currentAnalysisRunId) return;
-                if (finalSrc) {
-                  avatarMemoryCache.set(key, { status: 'ready', src: finalSrc });
-                  saveStoredAvatar(key, finalSrc);
-                  applyAvatarToLiveDom(ch.name, finalSrc);
-                }
+                try {
+                  const ir = await fetchWithTimeout(rawUrl, { mode: 'cors' });
+                  if (!ir.ok) return;
+                  const du = await blobToDataUrl(await ir.blob());
+                  avatarMemoryCache.set(key, { status: 'ready', src: du });
+                  saveStoredAvatar(key, du);
+                  applyAvatarToLiveDom(ch.name, du);
+                } catch (_) { }
               }));
             }
           } catch (_) { }
         }
-
-        const byHandle = pending.filter(p => {
-          const mem = avatarMemoryCache.get(p.key);
-          return mem?.status !== 'ready' && parseYouTubeChannelRef(p.ch.url)?.kind === 'handle';
-        });
-        for (const { ch, key } of byHandle) {
-          if (runId !== currentAnalysisRunId) return;
-          try {
-            const handle = parseYouTubeChannelRef(ch.url).value;
-            const apiUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=${encodeURIComponent(handle)}&key=${encodeURIComponent(apiKey)}`;
-            const res = await fetchWithTimeout(apiUrl, {}, 6000);
-            if (res.ok) {
-              const data = await res.json();
-              const thumb = data?.items?.[0]?.snippet?.thumbnails?.medium?.url || data?.items?.[0]?.snippet?.thumbnails?.default?.url;
-              if (thumb) {
-                const finalSrc = await imageUrlToDataUrl(thumb);
-                if (runId !== currentAnalysisRunId) return;
-                if (finalSrc) {
-                  avatarMemoryCache.set(key, { status: 'ready', src: finalSrc });
-                  saveStoredAvatar(key, finalSrc);
-                  applyAvatarToLiveDom(ch.name, finalSrc);
-                }
-              }
-            }
-          } catch (_) { }
-        }
-      }
-
-      // 2. Автоматический fallback без ключа (CORS-прокси + Invidious/Piped)
-      const remaining = pending.filter(p => avatarMemoryCache.get(p.key)?.status !== 'ready');
-      const concurrency = 3;
-      let cursor = 0;
-
-      async function worker() {
-        while (cursor < remaining.length) {
-          if (runId !== currentAnalysisRunId) return;
-          const idx = cursor++;
-          const { ch, key } = remaining[idx];
-          const src = await resolveSingleChannelAvatar(ch);
-          if (runId !== currentAnalysisRunId) return;
-          if (src) {
-            avatarMemoryCache.set(key, { status: 'ready', src });
-            saveStoredAvatar(key, src);
-            applyAvatarToLiveDom(ch.name, src);
-          } else {
-            avatarMemoryCache.set(key, { status: 'failed', src: null });
-          }
-        }
-      }
-
-      await Promise.all(Array.from({ length: Math.min(concurrency, remaining.length) }, () => worker()));
-      if (runId === currentAnalysisRunId) {
-        stopAvatarLoadingIndicators(channels);
       }
     }
 
-    // Конфетти на Canvas
-    function launchConfetti(palette = ['#ff0055', '#ffd200', '#38ef7d', '#00c6ff', '#ffffff']) {
+    // ==================== CONFETTI ====================
+    function launchConfetti(palette = ['#FF0033', '#C8FF2E', '#00D4FF', '#FFB800', '#FFFFFF']) {
       if (confettiRafId) cancelAnimationFrame(confettiRafId);
       const ctx = confettiCanvas.getContext('2d');
       confettiCanvas.width = window.innerWidth;
       confettiCanvas.height = window.innerHeight;
-
-      const particles = Array.from({ length: 68 }, () => ({
-        x: confettiCanvas.width * (0.25 + Math.random() * 0.5),
-        y: confettiCanvas.height * 0.35 + (Math.random() - 0.5) * 60,
-        vx: (Math.random() - 0.5) * 11,
-        vy: -4 - Math.random() * 8,
-        size: 5 + Math.random() * 6,
+      const count = window.innerWidth < 640 ? 48 : 85;
+      const parts = Array.from({ length: count }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: 3 + Math.random() * 4.2,
+        w: 6 + Math.random() * 7,
+        h: 4 + Math.random() * 4,
         rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.25,
+        vrot: (Math.random() - 0.5) * 0.2,
         color: palette[Math.floor(Math.random() * palette.length)],
-        life: 1
+        alpha: 1
       }));
-
-      function frame() {
+      const start = performance.now();
+      function frame(now) {
+        const elapsed = now - start;
         ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
         let alive = false;
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.28;
-          p.vx *= 0.99;
-          p.rot += p.vRot;
-          p.life -= 0.012;
-          if (p.life > 0 && p.y < confettiCanvas.height + 20) {
+        for (const p of parts) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.rot += p.vrot;
+          if (elapsed > 1500) p.alpha = Math.max(0, p.alpha - 0.025);
+          if (p.alpha > 0 && p.y < confettiCanvas.height + 40) {
             alive = true;
             ctx.save();
-            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.globalAlpha = p.alpha;
             ctx.translate(p.x, p.y);
             ctx.rotate(p.rot);
             ctx.fillStyle = p.color;
-            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
             ctx.restore();
           }
         }
-        if (alive) {
-          confettiRafId = requestAnimationFrame(frame);
-        } else {
-          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-          confettiRafId = null;
-        }
+        if (alive && elapsed < 3000) confettiRafId = requestAnimationFrame(frame);
+        else { ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); confettiRafId = null; }
       }
       confettiRafId = requestAnimationFrame(frame);
     }
 
-    // Реалистичные тестовые данные в формате Google Takeout (watch-history.json)
+    // ==================== DEMO DATA ====================
     function buildDemoWatchHistory(selectedYear) {
-      const targetYears = selectedYear === 'all' ? [2024, 2025, 2026] : [Number(selectedYear)];
-      const catalog = [
-        {
-          channel: 'Kuplinov ► Play',
-          channelUrl: 'https://www.youtube.com/channel/UCdKuE7a2QZeHPhDntXVZ91w',
-          header: 'YouTube',
-          weight: 19,
-          avgMin: 28,
-          videos: [
-            { id: 'kpl01', title: 'ПРОХОЖДЕНИЕ S.T.A.L.K.E.R. 2 — ЧАСТЬ 12' },
-            { id: 'kpl02', title: 'САМАЯ СТРАШНАЯ ИНДИ-ИГРА ГОДА' },
-            { id: 'kpl03', title: 'ВСЕ КОНЦОВКИ В SILENT HILL 2 REMAKE' },
-            { id: 'kpl04', title: 'ВЫЖИВАНИЕ В ЗАБРОШЕННОМ ГОРОДЕ' }
-          ]
-        },
-        {
-          channel: 'Veritasium',
-          channelUrl: 'https://www.youtube.com/channel/UCHnyfMqiRRG1u-2MsSQLbXA',
-          header: 'YouTube',
-          weight: 18,
-          avgMin: 20,
-          videos: [
-            { id: 'ver01', title: 'Why No One Has Measured The Speed Of Light' },
-            { id: 'ver02', title: 'The Simplest Math Problem No One Can Solve' },
-            { id: 'ver03', title: 'How Imaginary Numbers Were Invented' }
-          ]
-        },
-        {
-          channel: 'Топлес',
-          channelUrl: 'https://www.youtube.com/channel/UC2Ru64PHqW4CDxdGB0ATfPg',
-          header: 'YouTube',
-          weight: 15,
-          avgMin: 22,
-          videos: [
-            { id: 'top01', title: 'ЧТО ПРОИЗОЙДЁТ, ЕСЛИ ИСЧЕЗНЕТ СОН?' },
-            { id: 'top02', title: 'КАК УСТРОЕНА ПАМЯТЬ ЧЕЛОВЕКА' },
-            { id: 'top03', title: 'ПОЧЕМУ ВРЕМЯ УСКОРЯЕТСЯ С ВОЗРАСТОМ' }
-          ]
-        },
-        {
-          channel: 'Fireship',
-          channelUrl: 'https://www.youtube.com/channel/UCsBjURrPoezykLs9EqgamOA',
-          header: 'YouTube',
-          weight: 26,
-          avgMin: 4,
-          videos: [
-            { id: 'fir01', title: 'JavaScript in 100 Seconds' },
-            { id: 'fir02', title: '10 CSS Pro Tips That Actually Save Time' },
-            { id: 'fir03', title: 'The State of Web Development 2026' }
-          ]
-        },
-        {
-          channel: 'Marques Brownlee',
-          channelUrl: 'https://www.youtube.com/channel/UCBJycsmduvYEL83R_U4JriQ',
-          header: 'YouTube',
-          weight: 12,
-          avgMin: 14,
-          videos: [
-            { id: 'mkb01', title: 'Smartphone Awards 2026!' },
-            { id: 'mkb02', title: 'The Truth About AI Hardware' }
-          ]
-        },
-        {
-          channel: 'M83 - Topic',
-          channelUrl: 'https://www.youtube.com/@M83',
-          header: 'YouTube Music',
-          weight: 16,
-          avgMin: 4,
-          videos: [
-            { id: 'dX3k_QDnzHE', title: 'Midnight City' },
-            { id: 'mus02', title: 'Wait' }
-          ]
-        },
-        {
-          channel: 'Lofi Girl',
-          channelUrl: 'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow',
-          header: 'YouTube Music',
-          weight: 9,
-          avgMin: 34,
-          videos: [
-            { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to' }
-          ]
-        }
+      const yr = selectedYear === 'all' ? 2026 : Number(selectedYear);
+      const demoChannels = [
+        { name: 'Veritasium', url: 'https://www.youtube.com/channel/UCHnyfMqiRRG1u-2MsSQLbXA', w: 28, season: 0 },
+        { name: 'MKBHD', url: 'https://www.youtube.com/channel/UCBJycsmduvYEL83R_U4JriQ', w: 22, season: 1 },
+        { name: 'Fireship', url: 'https://www.youtube.com/channel/UCsBjURrPoezykLs9EqgamOA', w: 20, season: 2 },
+        { name: '3Blue1Brown', url: 'https://www.youtube.com/channel/UCYO_jab_esuFRV4b17AJtAw', w: 15, season: 3 },
+        { name: 'Kurzgesagt', url: 'https://www.youtube.com/channel/UCsXVk37bltHxD1rDPwtNM8Q', w: 12, season: 1 },
+        { name: 'Lofi Girl', url: 'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow', w: 18, music: true }
       ];
-
-      const weightedPool = [];
-      catalog.forEach(entry => {
-        for (let w = 0; w < entry.weight; w++) weightedPool.push(entry);
-      });
-
-      const peakHours = [19, 20, 21, 21, 22, 22, 23, 13, 15, 18];
-      const monthBias = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 10, 10, 11];
-      const demo = [];
-      const totalItems = 1850;
-      let generated = 0;
-
-      while (generated < totalItems) {
-        const year = targetYears[generated % targetYears.length];
-        const chEntry = weightedPool[Math.floor(Math.random() * weightedPool.length)];
-        const month = monthBias[Math.floor(Math.random() * monthBias.length)];
-        const day = Math.floor(Math.random() * 27) + 1;
-        const hour = peakHours[Math.floor(Math.random() * peakHours.length)];
-        const minute = Math.floor(Math.random() * 60);
-        let cursorMs = new Date(year, month, day, hour, minute, Math.floor(Math.random() * 60)).getTime();
-        const sessionLen = Math.min(totalItems - generated, 2 + Math.floor(Math.random() * 4));
-
-        for (let s = 0; s < sessionLen; s++) {
-          const video = chEntry.videos[Math.floor(Math.random() * chEntry.videos.length)];
-          demo.push({
-            header: chEntry.header,
-            title: `Watched ${video.title}`,
-            titleUrl: `https://www.youtube.com/watch?v=${video.id}`,
-            subtitles: [{ name: chEntry.channel, url: chEntry.channelUrl }],
-            time: new Date(cursorMs).toISOString(),
-            products: ['YouTube'],
-            activityControls: ['YouTube watch history']
-          });
-          const stepMin = Math.max(1, chEntry.avgMin * (0.75 + Math.random() * 0.5));
-          cursorMs += stepMin * 60000;
-          generated++;
+      const out = [];
+      const baseTs = new Date(yr, 0, 1, 12, 0, 0).getTime();
+      for (let i = 0; i < 650; i++) {
+        const dayOffset = Math.floor(Math.random() * 360);
+        const season = Math.floor((dayOffset / 365) * 4);
+        const isShortBurst = i % 15 === 0;
+        const hour = Math.random() < 0.45 ? (22 + Math.floor(Math.random() * 4)) % 24 : (9 + Math.floor(Math.random() * 13));
+        const ts = baseTs + dayOffset * 86400000 + hour * 3600000 + Math.floor(Math.random() * 3000000);
+        if (isShortBurst) {
+          for (let s = 0; s < 7; s++) {
+            out.push({
+              header: 'YouTube',
+              title: `Watched Quick Science Fact #${s + 1} #shorts`,
+              titleUrl: `https://www.youtube.com/watch?v=short${i}_${s}`,
+              subtitles: [{ name: 'Fireship', url: demoChannels[2].url }],
+              time: new Date(ts + s * 28000).toISOString()
+            });
+          }
+          continue;
         }
-      }
-
-      // Гарантированный 21-дневный стрик + любимый ролик на репите для наглядной статистики
-      const streakYear = targetYears[targetYears.length - 1];
-      for (let dayOffset = 0; dayOffset < 21; dayOffset++) {
-        const d = new Date(streakYear, 9, 1 + dayOffset, 21, 15, 0);
-        demo.push({
-          header: 'YouTube Music',
-          title: 'Watched Midnight City',
-          titleUrl: 'https://www.youtube.com/watch?v=dX3k_QDnzHE',
-          subtitles: [{ name: 'M83 - Topic', url: 'https://www.youtube.com/@M83' }],
-          time: d.toISOString(),
-          products: ['YouTube']
+        const pick = Math.random() < 0.42
+          ? demoChannels.find(c => c.season === season) || demoChannels[0]
+          : demoChannels[Math.floor(Math.random() * demoChannels.length)];
+        const isRepeat = i % 25 === 0;
+        out.push({
+          header: pick.music ? 'YouTube Music' : 'YouTube',
+          title: isRepeat ? 'Watched The Most Beautiful Equation in Math' : `Watched Deep Dive Episode #${(i % 40) + 1}`,
+          titleUrl: isRepeat ? 'https://www.youtube.com/watch?v=demoRepeat1' : `https://www.youtube.com/watch?v=vid${i}`,
+          subtitles: [{ name: pick.name, url: pick.url }],
+          time: new Date(ts).toISOString()
         });
       }
-
-      // Несколько рекламных/удалённых записей, чтобы проверить фильтрацию как в реальном Takeout
-      demo.push(
-        {
-          header: 'YouTube',
-          title: 'Watched Promoted Ad Video',
-          titleUrl: 'https://www.youtube.com/watch?v=ad_test_1',
-          details: [{ name: 'From Google Ads' }],
-          time: new Date(streakYear, 5, 10, 14, 0, 0).toISOString(),
-          products: ['YouTube']
-        },
-        {
-          header: 'YouTube',
-          title: 'Watched a video that has been removed',
-          time: new Date(streakYear, 5, 11, 14, 0, 0).toISOString(),
-          products: ['YouTube']
-        }
-      );
-
-      return demo;
+      return out;
     }
 
-    // Кастомный дропдаун выбора года
-    const yearDropdown = document.getElementById('year-dropdown');
-    const yearDropdownBtn = document.getElementById('year-dropdown-btn');
-    const yearDropdownMenu = document.getElementById('year-dropdown-menu');
-    const yearDropdownLabel = document.getElementById('year-dropdown-label');
-    const yearDropdownArrow = document.getElementById('year-dropdown-arrow');
-
-    function closeYearDropdown() {
-      if (!yearDropdownMenu) return;
-      yearDropdownMenu.classList.add('hidden');
-      yearDropdownBtn?.setAttribute('aria-expanded', 'false');
-      yearDropdownArrow?.classList.remove('rotate-180');
-    }
-
-    function setSelectedYear(val) {
-      yearSelect.value = val;
-      if (yearDropdownLabel) {
-        yearDropdownLabel.textContent = val === 'all' ? t('yearAll') : val;
-      }
-      document.querySelectorAll('[data-year-option]').forEach(opt => {
-        const active = opt.dataset.yearOption === val;
-        opt.classList.toggle('bg-rose-500/20', active);
-        opt.classList.toggle('text-rose-200', active);
-        opt.classList.toggle('font-bold', active);
-        opt.classList.toggle('text-zinc-200', !active);
-        opt.classList.toggle('font-semibold', !active);
-        opt.classList.toggle('hover:bg-white/10', !active);
-        const chk = opt.querySelector('[data-year-check]');
-        if (chk) chk.classList.toggle('hidden', !active);
-      });
-      closeYearDropdown();
-    }
-
-    if (yearDropdownBtn && yearDropdownMenu) {
-      yearDropdownBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = !yearDropdownMenu.classList.contains('hidden');
-        if (isOpen) {
-          closeYearDropdown();
-        } else {
-          yearDropdownMenu.classList.remove('hidden');
-          yearDropdownBtn.setAttribute('aria-expanded', 'true');
-          yearDropdownArrow?.classList.add('rotate-180');
-        }
-      });
-      document.querySelectorAll('[data-year-option]').forEach(opt => {
-        opt.addEventListener('click', (e) => {
-          e.stopPropagation();
-          setSelectedYear(opt.dataset.yearOption);
-        });
-      });
-      document.addEventListener('click', (e) => {
-        if (yearDropdown && !yearDropdown.contains(e.target)) closeYearDropdown();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeYearDropdown();
-      });
-    }
-
-    // Демо-данные
-    document.getElementById('demo-btn').addEventListener('click', () => {
-      const demo = buildDemoWatchHistory(yearSelect.value);
-      analyzeData(demo);
-    });
+    document.getElementById('demo-btn').addEventListener('click', () => analyzeData(buildDemoWatchHistory(yearSelect.value)));
 
     function processFile(file) {
       loadingMsg.classList.remove('hidden');
@@ -1611,202 +1322,19 @@
         setTimeout(() => {
           try {
             const json = JSON.parse(e.target.result);
-            if (!Array.isArray(json)) {
-              throw new Error('Expected JSON array');
-            }
+            if (!Array.isArray(json)) throw new Error('Expected array');
             analyzeData(json);
-          } catch (err) {
+          } catch (_) {
             alert(t('errReadJson'));
             loadingMsg.classList.add('hidden');
           }
         }, 0);
       };
-      reader.onerror = () => {
-        alert(t('errReadFile'));
-        loadingMsg.classList.add('hidden');
-      };
+      reader.onerror = () => { alert(t('errReadFile')); loadingMsg.classList.add('hidden'); };
       reader.readAsText(file);
     }
 
-    function cleanTitle(raw) {
-      if (!raw) return t('untitled');
-      return raw
-        .replace(/^Watched\s+/i, '')
-        .replace(/^Просмотрено видео\s+/i, '')
-        .replace(/^Переглянуто відео\s+/i, '');
-    }
-
-    function renderChannelAvatarHtml(channel, sizeClass = 'w-9 h-9', textSizeClass = 'text-xs') {
-      const key = getChannelCacheKey(channel);
-      const mem = avatarMemoryCache.get(key);
-      const stored = (!mem || mem.status !== 'ready') ? loadStoredAvatarCache()[key] : null;
-      const resolvedSrc = mem?.status === 'ready' ? mem.src : (stored?.src || null);
-      if (resolvedSrc && (!mem || mem.status !== 'ready')) {
-        avatarMemoryCache.set(key, { status: 'ready', src: resolvedSrc });
-      }
-      const isLoading = !resolvedSrc && loadAvatarsToggle.checked && mem?.status === 'loading';
-      const initials = escapeHtml(getChannelInitials(channel.name));
-      const grad = getChannelGradient(channel.name);
-      const safeName = escapeHtml(channel.name);
-
-      return `
-        <div data-avatar-channel="${safeName}" class="${sizeClass} rounded-full shrink-0 relative overflow-hidden ring-2 ring-white/30 bg-gradient-to-br ${grad} flex items-center justify-center shadow-md">
-          <span data-avatar-fallback class="${textSizeClass} font-black text-white tracking-tight select-none">${initials}</span>
-          <img data-avatar-img ${resolvedSrc ? `src="${escapeHtml(resolvedSrc)}"` : ''} alt="${safeName}" referrerpolicy="no-referrer" class="${resolvedSrc ? '' : 'hidden'} absolute inset-0 w-full h-full object-cover" />
-          <span data-avatar-spinner class="${isLoading ? '' : 'hidden'} absolute inset-0 rounded-full border-2 border-white/70 border-t-transparent animate-spin pointer-events-none"></span>
-        </div>
-      `;
-    }
-
-    function buildAuthorsSlideHtml() {
-      if (!lastRecapAuthorsContext) return '';
-      const {
-        labelYear,
-        topChannelsByHours,
-        topChannelsByCount,
-        topRegularChannelsByHours,
-        topRegularChannelsByCount,
-        channelsToFetch
-      } = lastRecapAuthorsContext;
-
-      const list = authorsExcludeShorts
-        ? (authorsSortMode === 'hours' ? topRegularChannelsByHours : topRegularChannelsByCount)
-        : (authorsSortMode === 'hours' ? topChannelsByHours : topChannelsByCount);
-      const maxVal = authorsSortMode === 'hours'
-        ? (list[0]?.minutes || 1)
-        : (list[0]?.count || 1);
-
-      const isAnyLoading = loadAvatarsToggle.checked && channelsToFetch.some(ch => {
-        const mem = avatarMemoryCache.get(getChannelCacheKey(ch));
-        return mem?.status === 'loading';
-      });
-      const loc = t('locale');
-      const avatarBtnText = !loadAvatarsToggle.checked
-        ? t('avatarsOff')
-        : (isAnyLoading ? t('avatarsLoading') : t('avatarsRefresh'));
-
-      const channelsMarkup = list.length > 0
-        ? list.map((ch, idx) => {
-          const curVal = authorsSortMode === 'hours' ? ch.minutes : ch.count;
-          const barPct = Math.max(14, Math.round((curVal / maxVal) * 100));
-          const hoursStr = formatWatchHours(ch.minutes);
-          const countStr = `${ch.count.toLocaleString(loc)} ${t('videosWord')}`;
-          const primaryStat = authorsSortMode === 'hours' ? `~${hoursStr}` : countStr;
-          const secondaryStat = authorsSortMode === 'hours' ? countStr : `~${hoursStr}`;
-
-          return `
-              <div class="reveal relative overflow-hidden rounded-xl bg-black/25 px-3 py-2" style="--d: ${idx * 65 + 90}ms">
-                <div class="bar-grow-x absolute inset-y-0 left-0 bg-white/15 rounded-xl pointer-events-none" style="width: ${barPct}%; --d: ${idx * 65 + 160}ms"></div>
-                <div class="relative z-10 flex items-center justify-between gap-2.5">
-                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                    <span class="font-black text-sm opacity-80 w-5 shrink-0">#${idx + 1}</span>
-                    ${renderChannelAvatarHtml(ch, 'w-9 h-9', 'text-xs')}
-                    <span class="font-bold text-sm truncate">${escapeHtml(ch.name)}</span>
-                  </div>
-                  <div class="text-right shrink-0 leading-tight">
-                    <div class="text-xs font-black bg-white/20 px-2.5 py-0.5 rounded-full inline-block">${primaryStat}</div>
-                    <div class="text-[10px] font-semibold opacity-80 mt-0.5 pr-1">${secondaryStat}</div>
-                  </div>
-                </div>
-              </div>
-            `;
-        }).join('')
-        : `<div class="text-sm opacity-80 bg-black/20 rounded-xl p-4">${t('noChannelData')}</div>`;
-
-      const topCh = list[0];
-      const topFooter = topCh
-        ? `
-          <div class="flex items-center gap-2 min-w-0">
-            ${renderChannelAvatarHtml(topCh, 'w-6 h-6', 'text-[10px]')}
-            <span class="truncate">👑 ${escapeHtml(topCh.name)} • ~${formatWatchHours(topCh.minutes)} · ${topCh.count.toLocaleString(loc)} ${t('videosWord')}</span>
-          </div>
-          <div class="text-[10px] font-medium opacity-70 mt-0.5">${authorsExcludeShorts ? t('noShortsNote') : ''}${t('timeEstNote')}</div>
-        `
-        : `<span>${t('noChannelData')}</span>`;
-
-      return `
-        <div class="reveal flex items-center justify-between text-xs font-bold uppercase tracking-widest opacity-85" style="--d: 40ms">
-          <span>${t('topAuthors')} • ${labelYear}</span>
-          <span>02 / 06</span>
-        </div>
-        <div class="reveal flex flex-wrap items-center justify-between gap-1.5" style="--d: 65ms" data-interactive="true">
-          <div class="inline-flex rounded-xl bg-black/25 p-1 gap-1">
-            <button type="button" data-sort-authors="hours" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${authorsSortMode === 'hours' ? 'bg-white text-zinc-900 shadow' : 'text-white/80 hover:text-white'}">
-              ${t('sortHours')}
-            </button>
-            <button type="button" data-sort-authors="count" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${authorsSortMode === 'count' ? 'bg-white text-zinc-900 shadow' : 'text-white/80 hover:text-white'}">
-              ${t('sortVideos')}
-            </button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="toggle-shorts-authors-btn" class="no-export px-2 py-1 rounded-lg text-[11px] font-bold transition ${authorsExcludeShorts ? 'bg-white text-zinc-900 shadow' : 'bg-black/25 text-white/85 hover:bg-black/40'}">
-              ${authorsExcludeShorts ? t('noShorts') : t('plusShorts')}
-            </button>
-            ${loadAvatarsToggle.checked ? `
-              <button type="button" id="refresh-avatars-btn" title="${escapeHtml(t('avatarsRefreshTitle'))}" class="no-export px-2 py-1 rounded-lg bg-black/25 hover:bg-black/40 text-[11px] font-semibold text-white/90 transition">
-                ${avatarBtnText}
-              </button>
-            ` : ''}
-          </div>
-        </div>
-        <div class="space-y-1.5 my-auto">
-          ${channelsMarkup}
-        </div>
-        <div class="reveal text-xs font-bold opacity-95 bg-black/20 px-3 py-2 rounded-xl" style="--d: 420ms">
-          ${topFooter}
-        </div>
-      `;
-    }
-
-    function bindAuthorsSlideControls() {
-      storyCard.querySelectorAll('img[data-avatar-img]').forEach(img => {
-        img.addEventListener('error', () => img.classList.add('hidden'));
-      });
-
-      storyCard.querySelectorAll('[data-sort-authors]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const mode = btn.dataset.sortAuthors;
-          if (mode && mode !== authorsSortMode) {
-            authorsSortMode = mode;
-            refreshAuthorsSlideInPlace();
-          }
-        });
-      });
-
-      const shortsToggleBtn = document.getElementById('toggle-shorts-authors-btn');
-      if (shortsToggleBtn) {
-        shortsToggleBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          authorsExcludeShorts = !authorsExcludeShorts;
-          refreshAuthorsSlideInPlace();
-        });
-      }
-
-      const refreshBtn = document.getElementById('refresh-avatars-btn');
-      if (refreshBtn && lastRecapAuthorsContext) {
-        refreshBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          refreshBtn.textContent = t('avatarsLoading');
-          loadChannelAvatars(lastRecapAuthorsContext.channelsToFetch, lastRecapAuthorsContext.runId, true);
-        });
-      }
-    }
-
-    function refreshAuthorsSlideInPlace() {
-      if (currentSlide !== 1 || !slides[1]) return;
-      slides[1].html = buildAuthorsSlideHtml();
-      const innerWrap = storyCard.querySelector('[data-slide-body]');
-      if (innerWrap) {
-        innerWrap.className = 'relative z-10 flex flex-col justify-between h-full';
-        innerWrap.innerHTML = slides[1].html;
-      } else {
-        renderSlide();
-        return;
-      }
-      bindAuthorsSlideControls();
-    }
-
+    // ==================== CORE ANALYSIS ====================
     function analyzeData(rawItems, initialSlideIdx = 0) {
       lastRawItems = rawItems;
       const loc = t('locale');
@@ -1814,7 +1342,6 @@
       const runId = ++currentAnalysisRunId;
       const defaultAvgMins = Math.min(120, Math.max(1, Number(avgVideoMinsInput.value) || 10));
 
-      // 1. Фильтрация рекламы, постов, удалённых/служебных записей и выбор года (EN + UK + RU Takeout)
       const items = [];
       const prevTargetYear = targetYear !== 'all' ? String(Number(targetYear) - 1) : null;
       let prevYearCount = 0;
@@ -1829,9 +1356,7 @@
         const parsedDate = new Date(item.time);
         if (isNaN(parsedDate.getTime())) continue;
         const itemYear = String(parsedDate.getFullYear());
-        if (prevTargetYear && itemYear === prevTargetYear) {
-          prevYearCount++;
-        }
+        if (prevTargetYear && itemYear === prevTargetYear) prevYearCount++;
         if (targetYear !== 'all' && itemYear !== targetYear) continue;
         const isMusic = item.header === 'YouTube Music' || item.header === 'YouTube Музыка' || item.header === 'YouTube Музика';
         items.push({ item, date: parsedDate, isMusic });
@@ -1843,59 +1368,46 @@
         return;
       }
 
-      // Сортируем хронологически для оценки времени и детекции скролл-сессий Shorts
       items.sort((a, b) => a.date.getTime() - b.date.getTime());
 
-      // 1.5 Детектор скролл-сессий Shorts (4+ не-музыкальных видео подряд с паузой <= 75 сек)
+      // Shorts burst detector (4+ non-music videos <= 75s apart)
       const inShortsBurst = new Array(items.length).fill(false);
       let longestShortsRun = null;
-      let runStart = 0;
-      while (runStart < items.length) {
-        if (items[runStart].isMusic) {
-          runStart++;
-          continue;
+      let rStart = 0;
+      while (rStart < items.length) {
+        if (items[rStart].isMusic) { rStart++; continue; }
+        let rEnd = rStart;
+        while (rEnd + 1 < items.length) {
+          if (items[rEnd + 1].isMusic) break;
+          const gapSec = (items[rEnd + 1].date.getTime() - items[rEnd].date.getTime()) / 1000;
+          if (gapSec > 0 && gapSec <= 75) rEnd++;
+          else break;
         }
-        let runEnd = runStart;
-        while (runEnd + 1 < items.length) {
-          if (items[runEnd + 1].isMusic) break;
-          const gapSec = (items[runEnd + 1].date.getTime() - items[runEnd].date.getTime()) / 1000;
-          if (gapSec > 0 && gapSec <= 75) {
-            runEnd++;
-          } else {
-            break;
-          }
-        }
-        const runLen = runEnd - runStart + 1;
+        const runLen = rEnd - rStart + 1;
         if (runLen >= 4) {
-          for (let k = runStart; k <= runEnd; k++) inShortsBurst[k] = true;
-          const runMins = Math.max(1, Math.round((items[runEnd].date.getTime() - items[runStart].date.getTime()) / 60000));
+          for (let k = rStart; k <= rEnd; k++) inShortsBurst[k] = true;
+          const runMins = Math.max(1, Math.round((items[rEnd].date.getTime() - items[rStart].date.getTime()) / 60000));
           if (!longestShortsRun || runLen > longestShortsRun.count) {
-            longestShortsRun = {
-              count: runLen,
-              minutes: runMins,
-              date: items[runStart].date
-            };
+            longestShortsRun = { count: runLen, minutes: runMins, date: items[rStart].date };
           }
         }
-        runStart = runEnd + 1;
+        rStart = rEnd + 1;
       }
 
       const channelStats = {};
       const regularChannelStats = {};
       const musicChannelStats = {};
+      const seasonChannelStats = [{}, {}, {}, {}]; // 0: Winter, 1: Spring, 2: Summer, 3: Autumn
       const videoCounts = {};
       const videoTitles = {};
       const hourCounts = new Array(24).fill(0);
-      const monthCounts = new Array(12).fill(0);
       const daySet = new Set();
       const dayCounts = {};
-      let musicCount = 0;
-      let musicMinutes = 0;
-      let shortsCount = 0;
-      let shortsMinutes = 0;
-      let regularCount = 0;
-      let regularMinutes = 0;
+      let musicCount = 0, musicMinutes = 0;
+      let shortsCount = 0, shortsMinutes = 0;
+      let regularCount = 0, regularMinutes = 0;
       let totalMinutes = 0;
+      let nightViews = 0;
 
       for (let i = 0; i < items.length; i++) {
         const { item, date, isMusic } = items[i];
@@ -1906,462 +1418,605 @@
           /youtube\.com\/shorts\//i.test(item.titleUrl) ||
           /#\S*(shorts?|шортс)\b/i.test(item.title || '')
         );
-        let estimatedMinutes;
 
+        let estMin;
         if (gapMin > 0 && gapMin <= 45) {
-          if (isMusic) {
-            estimatedMinutes = Math.min(gapMin, 6);
-          } else if (isShort) {
-            estimatedMinutes = Math.min(gapMin, 1.5);
-          } else {
-            estimatedMinutes = Math.min(Math.max(0.5, gapMin), 25);
-          }
+          estMin = isMusic ? Math.min(gapMin, 6) : (isShort ? Math.min(gapMin, 1.5) : Math.min(Math.max(0.5, gapMin), 25));
         } else {
-          if (isMusic) {
-            estimatedMinutes = 3.5;
-          } else if (isShort) {
-            estimatedMinutes = 0.5;
-          } else {
-            estimatedMinutes = defaultAvgMins;
-          }
+          estMin = isMusic ? 3.5 : (isShort ? 0.5 : defaultAvgMins);
         }
-        totalMinutes += estimatedMinutes;
+        totalMinutes += estMin;
 
-        if (isMusic) {
-          musicCount++;
-          musicMinutes += estimatedMinutes;
-        } else if (isShort) {
-          shortsCount++;
-          shortsMinutes += estimatedMinutes;
-        } else {
-          regularCount++;
-          regularMinutes += estimatedMinutes;
-        }
+        if (isMusic) { musicCount++; musicMinutes += estMin; }
+        else if (isShort) { shortsCount++; shortsMinutes += estMin; }
+        else { regularCount++; regularMinutes += estMin; }
+
+        const hr = date.getHours();
+        hourCounts[hr]++;
+        if (hr >= 22 || hr <= 4) nightViews++;
+
+        const m = date.getMonth();
+        const seasonIdx = (m === 11 || m <= 1) ? 0 : (m <= 4 ? 1 : (m <= 7 ? 2 : 3));
 
         const sub = item.subtitles && item.subtitles[0] ? item.subtitles[0] : null;
         const ch = sub && sub.name ? sub.name : null;
         if (ch) {
-          const addToStats = (map) => {
-            if (!map[ch]) {
-              map[ch] = {
-                name: ch,
-                url: sub.url || '',
-                sampleVideoUrl: item.titleUrl || '',
-                count: 0,
-                minutes: 0
-              };
-            } else if (!map[ch].url && sub.url) {
-              map[ch].url = sub.url;
-            }
-            map[ch].count += 1;
-            map[ch].minutes += estimatedMinutes;
+          const add = (map) => {
+            if (!map[ch]) map[ch] = { name: ch, url: sub.url || '', count: 0, minutes: 0 };
+            else if (!map[ch].url && sub.url) map[ch].url = sub.url;
+            map[ch].count++;
+            map[ch].minutes += estMin;
           };
-          addToStats(channelStats);
-          if (isMusic) {
-            addToStats(musicChannelStats);
-          } else if (!isShort) {
-            addToStats(regularChannelStats);
+          add(channelStats);
+          if (isMusic) add(musicChannelStats);
+          else if (!isShort) {
+            add(regularChannelStats);
+            add(seasonChannelStats[seasonIdx]);
           }
         }
 
-        const url = item.titleUrl;
         const cleaned = cleanTitle(item.title);
         if (cleaned && !/^https?:\/\//i.test(cleaned)) {
-          videoCounts[url] = (videoCounts[url] || 0) + 1;
-          if (!videoTitles[url]) videoTitles[url] = cleaned;
+          videoCounts[item.titleUrl] = (videoCounts[item.titleUrl] || 0) + 1;
+          if (!videoTitles[item.titleUrl]) videoTitles[item.titleUrl] = cleaned;
         }
 
-        hourCounts[date.getHours()]++;
-        monthCounts[date.getMonth()]++;
         const dayKey = formatLocalDateKey(date);
         daySet.add(dayKey);
         dayCounts[dayKey] = (dayCounts[dayKey] || 0) + 1;
       }
 
-      // Топ каналов по часам и по количеству видео (все и без Shorts)
-      const allChannelEntries = Object.values(channelStats);
-      const topChannelsByHours = [...allChannelEntries]
-        .sort((a, b) => (b.minutes - a.minutes) || (b.count - a.count))
-        .slice(0, 5);
-      const topChannelsByCount = [...allChannelEntries]
-        .sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes))
-        .slice(0, 5);
+      const allChannels = Object.values(channelStats);
+      const regChannels = Object.values(regularChannelStats);
+      const topAllHours = [...allChannels].sort((a, b) => (b.minutes - a.minutes) || (b.count - a.count)).slice(0, 5);
+      const topAllCount = [...allChannels].sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes)).slice(0, 5);
+      const topRegHours = (regChannels.length ? [...regChannels] : [...allChannels]).sort((a, b) => (b.minutes - a.minutes) || (b.count - a.count)).slice(0, 5);
+      const topRegCount = (regChannels.length ? [...regChannels] : [...allChannels]).sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes)).slice(0, 5);
+      const topMusicArtist = Object.values(musicChannelStats).sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes))[0] || null;
 
-      const regChannelEntries = Object.values(regularChannelStats);
-      const topRegularChannelsByHours = (regChannelEntries.length > 0 ? [...regChannelEntries] : [...allChannelEntries])
-        .sort((a, b) => (b.minutes - a.minutes) || (b.count - a.count))
-        .slice(0, 5);
-      const topRegularChannelsByCount = (regChannelEntries.length > 0 ? [...regChannelEntries] : [...allChannelEntries])
-        .sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes))
-        .slice(0, 5);
-
-      const topMusicArtist = Object.values(musicChannelStats)
-        .sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes))[0] || null;
-
-      const channelsToFetchMap = new Map();
-      [...topChannelsByHours, ...topChannelsByCount, ...topRegularChannelsByHours, ...topRegularChannelsByCount].forEach(ch => {
-        if (!channelsToFetchMap.has(ch.name)) channelsToFetchMap.set(ch.name, ch);
+      // Seasonal Eras (top regular creator per quarter)
+      const eras = seasonChannelStats.map((map, idx) => {
+        const top = Object.values(map).sort((a, b) => (b.minutes - a.minutes) || (b.count - a.count))[0] || null;
+        return { seasonIdx: idx, top };
       });
-      const channelsToFetch = Array.from(channelsToFetchMap.values());
 
-      // Самое пересматриваемое видео
+      // Collect all channels that need avatars
+      const fetchMap = new Map();
+      [...topAllHours, ...topAllCount, ...topRegHours, ...topRegCount, ...eras.map(e => e.top).filter(Boolean)].forEach(ch => {
+        if (ch && !fetchMap.has(ch.name)) fetchMap.set(ch.name, ch);
+      });
+      const channelsToFetch = Array.from(fetchMap.values());
+
+      // Quiz options (4 creators from top regular hours, shuffled)
+      const quizWinner = topRegHours[0] || topAllHours[0] || null;
+      const quizPool = topRegHours.length >= 4 ? topRegHours.slice(0, 4) : topAllHours.slice(0, 4);
+      const quizOptions = [...quizPool].sort(() => Math.random() - 0.5);
+      quizAnswered = false;
+
+      // Most rewatched
       const topVideoEntry = Object.entries(videoCounts).sort((a, b) => b[1] - a[1])[0];
       const topVideoTitle = topVideoEntry ? videoTitles[topVideoEntry[0]] : '—';
       const topVideoViews = topVideoEntry ? topVideoEntry[1] : 0;
 
-      // Пиковый час и архетип
-      const maxHourCount = Math.max(...hourCounts, 1);
-      const peakHour = hourCounts.indexOf(Math.max(...hourCounts));
-      const peakHourFormatted = `${String(peakHour).padStart(2, '0')}:00`;
-      let archetype = t('archDay');
-      let archetypeDesc = t('archDayDesc');
-      if (peakHour >= 23 || peakHour <= 4) {
-        archetype = t('archNight');
-        archetypeDesc = t('archNightDesc');
-      } else if (peakHour >= 5 && peakHour <= 10) {
-        archetype = t('archMorning');
-        archetypeDesc = t('archMorningDesc');
-      } else if (peakHour >= 18 && peakHour <= 22) {
-        archetype = t('archEvening');
-        archetypeDesc = t('archEveningDesc');
-      }
-
-      // Самый длинный стрик
+      // Streak & best day
       const sortedDays = Array.from(daySet).sort();
-      let maxStreak = sortedDays.length > 0 ? 1 : 0;
-      let curStreak = maxStreak;
+      let maxStreak = sortedDays.length ? 1 : 0, curStreak = maxStreak;
       for (let i = 1; i < sortedDays.length; i++) {
         const diff = Math.round((new Date(sortedDays[i]) - new Date(sortedDays[i - 1])) / 86400000);
-        if (diff === 1) {
-          curStreak++;
-          if (curStreak > maxStreak) maxStreak = curStreak;
-        } else {
-          curStreak = 1;
-        }
+        if (diff === 1) { curStreak++; if (curStreak > maxStreak) maxStreak = curStreak; }
+        else curStreak = 1;
       }
+      const bestDay = Object.entries(dayCounts).sort((a, b) => b[1] - a[1])[0] || null;
+      const peakHour = hourCounts.indexOf(Math.max(...hourCounts));
+      const peakHourFormatted = `${String(peakHour).padStart(2, '0')}:00`;
 
-      // Помесячная активность
-      const monthNamesShort = t('monthsShort');
-      const monthNamesFull = t('monthsFull');
-      const maxMonthCount = Math.max(...monthCounts, 1);
-      const peakMonthIdx = monthCounts.indexOf(Math.max(...monthCounts));
-      const activeDays = daySet.size;
-      const avgPerActiveDay = (items.length / Math.max(1, activeDays)).toFixed(1);
-
-      // Рекордный день
-      const bestDay = Object.entries(dayCounts).sort((a, b) => b[1] - a[1])[0];
-      const musicPct = Math.round((musicCount / items.length) * 100);
+      // DNA 4-letter personality code
+      const nightPct = Math.round((nightViews / items.length) * 100);
       const shortsPct = Math.round((shortsCount / items.length) * 100);
-      const regularPct = Math.max(0, 100 - musicPct - shortsPct);
-      const labelYear = targetYear === 'all' ? 'ALL TIME' : escapeHtml(targetYear);
-      const totalHoursStr = formatWatchHours(totalMinutes);
-      const yoyDeltaPct = (prevYearCount >= 50 && prevTargetYear)
-        ? Math.round(((items.length - prevYearCount) / prevYearCount) * 100)
-        : null;
+      const musicPct = Math.round((musicCount / items.length) * 100);
+      const regularPct = Math.max(0, 100 - shortsPct - musicPct);
+      const top5Share = Math.round((topAllCount.reduce((s, c) => s + c.count, 0) / items.length) * 100);
 
-      lastRecapAuthorsContext = {
-        labelYear,
-        topChannelsByHours,
-        topChannelsByCount,
-        topRegularChannelsByHours,
-        topRegularChannelsByCount,
-        channelsToFetch,
-        runId
+      const isNight = nightPct >= 34;
+      const isShorts = shortsPct >= 45;
+      const isLoyal = top5Share >= 22;
+      const isMusicLover = musicPct >= 25;
+
+      const dnaLetters = [
+        { code: isNight ? 'N' : 'D', label: isNight ? t('dnaNight') : t('dnaDay'), pct: isNight ? nightPct : (100 - nightPct) },
+        { code: isShorts ? 'S' : 'L', label: isShorts ? t('dnaShorts') : t('dnaLong'), pct: isShorts ? shortsPct : Math.max(10, 100 - shortsPct) },
+        { code: isLoyal ? 'F' : 'E', label: isLoyal ? t('dnaFan') : t('dnaExplorer'), pct: isLoyal ? Math.min(99, top5Share * 2) : Math.min(99, 100 - top5Share) },
+        { code: isMusicLover ? 'M' : 'V', label: isMusicLover ? t('dnaMusic') : t('dnaVideo'), pct: isMusicLover ? musicPct : (100 - musicPct) }
+      ];
+      const dnaCodeStr = dnaLetters.map(d => d.code).join('·');
+
+      // Fun time equivalent
+      const totalHours = totalMinutes / 60;
+      const funTimeText = totalHours >= 40
+        ? t('s1FunLotr', { n: Math.max(1, Math.round(totalHours / 11.4)) })
+        : (totalHours >= 15 ? t('s1FunMovies', { n: Math.max(1, Math.round(totalHours / 2)) }) : t('s1FunFlight', { n: 1 }));
+
+      const labelYear = targetYear === 'all' ? 'ALL TIME' : escapeHtml(targetYear);
+      const yoyDeltaPct = (prevYearCount >= 50 && prevTargetYear) ? Math.round(((items.length - prevYearCount) / prevYearCount) * 100) : null;
+
+      // Heatmap year for grid
+      const hmYear = targetYear === 'all' ? items[items.length - 1].date.getFullYear() : Number(targetYear);
+      const maxDayCount = Math.max(1, ...Object.values(dayCounts));
+
+      lastRecapCtx = {
+        runId, loc, labelYear, targetYear, prevTargetYear, yoyDeltaPct, itemsCount: items.length,
+        totalMinutes, regularCount, regularMinutes, shortsCount, shortsMinutes, musicCount, musicMinutes,
+        regularPct, shortsPct, musicPct, funTimeText, activeDays: daySet.size, uniqueChannels: allChannels.length,
+        topAllHours, topAllCount, topRegHours, topRegCount, topMusicArtist, eras,
+        quizWinner, quizOptions, topVideoTitle, topVideoViews, longestShortsRun,
+        maxStreak, bestDay, peakHourFormatted, dnaLetters, dnaCodeStr,
+        hmYear, dayCounts, maxDayCount, channelsToFetch
       };
 
-      const hourSparklineMarkup = hourCounts.map((count, hour) => {
-        const heightPct = Math.max(10, Math.round((count / maxHourCount) * 100));
-        const isPeak = hour === peakHour;
-        return `
-          <div class="flex-1 h-full flex items-end">
-            <div class="bar-grow-y w-full rounded-t-sm ${isPeak ? 'bg-zinc-900' : 'bg-black/25'}" style="height: ${heightPct}%; --d: ${hour * 18 + 120}ms"></div>
-          </div>
-        `;
-      }).join('');
+      chromeYearLabel.textContent = `OPEN RECAP • ${labelYear}`;
+      buildSlides();
 
-      const monthBarsMarkup = monthCounts.map((count, mIdx) => {
-        const heightPct = Math.max(10, Math.round((count / maxMonthCount) * 100));
-        const isPeak = mIdx === peakMonthIdx;
-        return `
-          <div class="flex-1 h-full flex flex-col items-center justify-end gap-1">
-            <div class="w-full flex-1 flex items-end">
-              <div class="bar-grow-y w-full rounded-t-md ${isPeak ? 'bg-white shadow-[0_0_12px_rgba(255,255,255,0.65)]' : 'bg-white/35'}" style="height: ${heightPct}%; --d: ${mIdx * 35 + 140}ms"></div>
-            </div>
-            <span class="text-[10px] font-bold ${isPeak ? 'text-white' : 'text-white/65'}">${monthNamesShort[mIdx]}</span>
-          </div>
-        `;
-      }).join('');
-
-      const longestShortsText = longestShortsRun
-        ? t('shortsInRow', {
-            count: longestShortsRun.count,
-            mins: longestShortsRun.minutes,
-            date: longestShortsRun.date.toLocaleDateString(loc, { day: 'numeric', month: 'short' }),
-            time: longestShortsRun.date.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
-          })
-        : t('noShortsMarathon');
-
-      const totalFmtMins = Math.max(1, regularMinutes + shortsMinutes + musicMinutes);
-      const regTimePct = Math.round((regularMinutes / totalFmtMins) * 100);
-      const shortsTimePct = Math.round((shortsMinutes / totalFmtMins) * 100);
-      const musicTimePct = Math.max(0, 100 - regTimePct - shortsTimePct);
-
-      // Формируем 6 слайдов
-      slides = [
-        {
-          bg: 'card-gradient-1',
-          blobs: ['#ff0055', '#6a00ff'],
-          confetti: true,
-          html: `
-            <div class="reveal flex items-center justify-between text-xs font-bold uppercase tracking-widest opacity-85" style="--d: 40ms">
-              <span>Open Recap • ${labelYear}</span>
-              <span>01 / 06</span>
-            </div>
-            <div class="space-y-4 my-auto">
-              <div class="reveal text-6xl sm:text-7xl font-black tracking-tight leading-none" style="--d: 110ms" data-countup="${items.length}">
-                ${items.length.toLocaleString(loc)}
-              </div>
-              <div class="reveal text-xl font-bold leading-snug" style="--d: 190ms">
-                ${t('viewsThisPeriod')}${yoyDeltaPct !== null ? ` <span class="inline-block ml-1 px-2 py-0.5 rounded-lg bg-white/20 text-xs font-black align-middle">${yoyDeltaPct >= 0 ? '+' : ''}${yoyDeltaPct}% ${t('vsYear', { year: prevTargetYear })}</span>` : ''}
-              </div>
-              <div class="reveal flex flex-wrap gap-2" style="--d: 260ms">
-                <span class="bg-black/25 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">
-                  ⏱ ~${totalHoursStr}
-                </span>
-                <span class="bg-black/25 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">
-                  🎬 ${regularCount.toLocaleString(loc)} ${t('videosBadge')}
-                </span>
-                <span class="bg-black/25 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">
-                  📱 ${shortsCount.toLocaleString(loc)} Shorts
-                </span>
-                <span class="bg-black/25 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">
-                  🎵 ${musicPct}% ${t('musicBadge')}
-                </span>
-                <span class="bg-white/15 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">
-                  📅 ${activeDays} ${t('activeDaysBadge')}
-                </span>
-              </div>
-            </div>
-            <div class="reveal text-xs font-semibold opacity-80 flex items-center justify-between" style="--d: 320ms">
-              <span>${t('tapHint')}</span>
-              <span class="opacity-70">Open YouTube Recap</span>
-            </div>
-          `
-        },
-        {
-          bg: 'card-gradient-2',
-          blobs: ['#00c6ff', '#0055ff'],
-          isAuthorsSlide: true,
-          html: buildAuthorsSlideHtml()
-        },
-        {
-          bg: 'card-gradient-5',
-          blobs: ['#ec4899', '#6366f1'],
-          html: `
-            <div class="reveal flex items-center justify-between text-xs font-bold uppercase tracking-widest opacity-85" style="--d: 40ms">
-              <span>${t('formatsHeader')} • ${labelYear}</span>
-              <span>03 / 06</span>
-            </div>
-            <div class="space-y-4 my-auto">
-              <div class="reveal" style="--d: 90ms">
-                <div class="text-xs font-bold uppercase tracking-wider opacity-75">${t('balanceLabel')}</div>
-                <div class="text-2xl sm:text-3xl font-black mt-0.5 leading-tight">
-                  ${shortsPct >= 50 ? t('balanceShorts') : (musicPct >= 35 ? t('balanceMusic') : t('balanceLong'))}
-                </div>
-              </div>
-              <div class="reveal space-y-2" style="--d: 160ms">
-                <div class="h-4 w-full rounded-full overflow-hidden flex bg-black/30 p-0.5 gap-0.5">
-                  <div class="h-full rounded-l-full bg-sky-400" style="width: ${Math.max(4, regTimePct)}%"></div>
-                  <div class="h-full bg-rose-400" style="width: ${Math.max(4, shortsTimePct)}%"></div>
-                  <div class="h-full rounded-r-full bg-amber-300" style="width: ${Math.max(4, musicTimePct)}%"></div>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-center">
-                  <div class="bg-black/25 rounded-xl p-2.5">
-                    <div class="text-[11px] font-bold text-sky-300">${t('fmtVideo')}</div>
-                    <div class="text-sm font-black mt-0.5">~${formatWatchHours(regularMinutes)}</div>
-                    <div class="text-[10px] opacity-75">${regularPct}% ${t('pcsShort')}</div>
-                  </div>
-                  <div class="bg-black/25 rounded-xl p-2.5">
-                    <div class="text-[11px] font-bold text-rose-300">${t('fmtShorts')}</div>
-                    <div class="text-sm font-black mt-0.5">~${formatWatchHours(shortsMinutes)}</div>
-                    <div class="text-[10px] opacity-75">${shortsPct}% ${t('pcsShort')}</div>
-                  </div>
-                  <div class="bg-black/25 rounded-xl p-2.5">
-                    <div class="text-[11px] font-bold text-amber-300">${t('fmtMusic')}</div>
-                    <div class="text-sm font-black mt-0.5">~${formatWatchHours(musicMinutes)}</div>
-                    <div class="text-[10px] opacity-75">${musicPct}% ${t('pcsShort')}</div>
-                  </div>
-                </div>
-              </div>
-              <div class="reveal bg-black/25 rounded-2xl p-3.5 space-y-1" style="--d: 240ms">
-                <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">${t('recordShortsTitle')}</div>
-                <div class="text-xs sm:text-sm font-bold leading-snug">${escapeHtml(longestShortsText)}</div>
-              </div>
-            </div>
-            <div class="reveal text-[11px] font-semibold opacity-75" style="--d: 310ms">
-              ${t('shortsDetectNote')}
-            </div>
-          `
-        },
-        {
-          bg: 'card-gradient-3',
-          blobs: ['#f7971e', '#ffd200'],
-          html: `
-            <div class="reveal flex items-center justify-between text-xs font-bold uppercase tracking-widest opacity-80" style="--d: 40ms">
-              <span>${t('onRepeatHeader')} • ${labelYear}</span>
-              <span>04 / 06</span>
-            </div>
-            <div class="space-y-4 my-auto">
-              <div class="reveal text-xs font-bold uppercase tracking-wider opacity-75" style="--d: 100ms">
-                ${t('mostRewatchedLabel')}
-              </div>
-              <div class="reveal text-2xl sm:text-3xl font-black leading-tight break-words" style="--d: 180ms">
-                «${escapeHtml(topVideoTitle)}»
-              </div>
-              <div class="reveal inline-flex items-center gap-1.5 bg-black/15 px-4 py-2.5 rounded-xl text-sm font-extrabold" style="--d: 260ms">
-                <span>${t('openedLabel')}</span>
-                <span data-countup="${topVideoViews}">${topVideoViews.toLocaleString(loc)}</span>
-                <span>${pluralizeTimes(topVideoViews)}</span>
-              </div>
-              ${topMusicArtist ? `
-                <div class="reveal bg-black/15 px-3.5 py-2.5 rounded-xl text-xs font-bold" style="--d: 310ms">
-                  ${t('topMusicArtistLabel')} <span class="font-black">${escapeHtml(topMusicArtist.name)}</span> (${topMusicArtist.count.toLocaleString(loc)} ${t('playsShort')})
-                </div>
-              ` : ''}
-            </div>
-            <div class="reveal text-xs font-bold opacity-75" style="--d: 350ms">
-              Open YouTube Recap
-            </div>
-          `
-        },
-        {
-          bg: 'card-gradient-4',
-          blobs: ['#11998e', '#38ef7d'],
-          html: `
-            <div class="reveal flex items-center justify-between text-xs font-bold uppercase tracking-widest opacity-80" style="--d: 40ms">
-              <span>${t('rhythmHeader')} • ${labelYear}</span>
-              <span>05 / 06</span>
-            </div>
-            <div class="space-y-4 my-auto">
-              <div class="reveal space-y-1" style="--d: 90ms">
-                <div class="text-2xl sm:text-3xl font-black leading-tight">${archetype}</div>
-                <p class="text-xs sm:text-sm font-semibold opacity-85">${archetypeDesc}</p>
-              </div>
-              <div class="reveal grid grid-cols-2 gap-2.5" style="--d: 160ms">
-                <div class="bg-black/15 rounded-2xl p-3.5">
-                  <div class="text-2xl font-black">${peakHourFormatted}</div>
-                  <div class="text-[11px] font-bold opacity-80 mt-0.5">${t('peakHourLabel')}</div>
-                </div>
-                <div class="bg-black/15 rounded-2xl p-3.5">
-                  <div class="text-2xl font-black"><span data-countup="${maxStreak}">${maxStreak}</span> ${t('daysShort')}</div>
-                  <div class="text-[11px] font-bold opacity-80 mt-0.5">${t('maxStreakLabel')}</div>
-                </div>
-              </div>
-              <div class="reveal bg-black/15 rounded-2xl p-3" style="--d: 230ms">
-                <div class="text-[11px] font-bold opacity-75 mb-2">${t('hourlyActivity')}</div>
-                <div class="h-12 flex items-end gap-[3px]">
-                  ${hourSparklineMarkup}
-                </div>
-                <div class="flex justify-between text-[10px] font-bold opacity-65 mt-1">
-                  <span>00</span><span>06</span><span>12</span><span>18</span><span>23</span>
-                </div>
-              </div>
-            </div>
-            <div class="reveal text-xs font-bold bg-black/15 px-3.5 py-2 rounded-xl" style="--d: 300ms">
-              ${t('recordDayLabel')} ${bestDay ? `${bestDay[1].toLocaleString(loc)} ${t('videosWord')} (${escapeHtml(bestDay[0])})` : '—'}
-            </div>
-          `
-        },
-        {
-          bg: 'card-gradient-5',
-          blobs: ['#7c3aed', '#e11d48'],
-          confetti: true,
-          html: `
-            <div class="reveal flex items-center justify-between text-xs font-bold uppercase tracking-widest opacity-85" style="--d: 40ms">
-              <span>${t('pulseHeader')} • ${labelYear}</span>
-              <span>06 / 06</span>
-            </div>
-            <div class="space-y-4 my-auto">
-              <div class="reveal" style="--d: 90ms">
-                <div class="text-xs font-bold uppercase tracking-wider opacity-75">${t('peakMonthLabel')}</div>
-                <div class="text-3xl sm:text-4xl font-black mt-0.5">${monthNamesFull[peakMonthIdx]}</div>
-              </div>
-              <div class="reveal bg-black/25 rounded-2xl p-3.5" style="--d: 160ms">
-                <div class="h-28 flex items-end gap-1.5">
-                  ${monthBarsMarkup}
-                </div>
-              </div>
-              <div class="reveal grid grid-cols-2 gap-2.5" style="--d: 240ms">
-                <div class="bg-black/25 rounded-2xl p-3.5">
-                  <div class="text-2xl font-black" data-countup="${activeDays}">${activeDays}</div>
-                  <div class="text-[11px] font-bold opacity-80 mt-0.5">${t('daysWithYt')}</div>
-                </div>
-                <div class="bg-black/25 rounded-2xl p-3.5">
-                  <div class="text-2xl font-black">${avgPerActiveDay}</div>
-                  <div class="text-[11px] font-bold opacity-80 mt-0.5">${t('videosPerDay')}</div>
-                </div>
-              </div>
-            </div>
-            <div class="reveal text-xs font-semibold opacity-80 flex items-center justify-between" style="--d: 310ms">
-              <span>Готово к сторис 📸</span>
-              <span>Open YouTube Recap</span>
-            </div>
-          `
-        }
-      ];
-
-      currentSlide = Math.min(Math.max(0, initialSlideIdx), slides.length - 1);
-      navDirection = 'next';
-      isAutoplayPaused = false;
-      updateAutoplayBtn();
       loadingMsg.classList.add('hidden');
       uploadScreen.classList.add('hidden');
       recapScreen.classList.remove('hidden');
+      document.body.classList.add('recap-active');
+
+      currentSlide = Math.min(Math.max(0, initialSlideIdx), slides.length - 1);
+      isAutoplayPaused = false;
+      updateAutoplayBtn();
       renderSlide();
       loadChannelAvatars(channelsToFetch, runId);
     }
 
-    function cancelCountUps() {
-      countUpRafIds.forEach(id => cancelAnimationFrame(id));
-      countUpRafIds = [];
+    // ==================== SLIDE BUILDERS ====================
+    function buildAuthorsInnerHtml() {
+      const c = lastRecapCtx;
+      const list = authorsExcludeShorts
+        ? (authorsSortMode === 'hours' ? c.topRegHours : c.topRegCount)
+        : (authorsSortMode === 'hours' ? c.topAllHours : c.topAllCount);
+      const maxVal = authorsSortMode === 'hours' ? (list[0]?.minutes || 1) : (list[0]?.count || 1);
+
+      const hero = list[0];
+      const rest = list.slice(1);
+
+      const heroHtml = hero ? `
+        <div class="anim-pop flex items-center gap-[3.6cqw] p-[3.6cqw] rounded-[4.5cqw] bg-white text-[#101424] shadow-xl" style="--d: 90ms">
+          ${renderChannelAvatarHtml(hero, 'width:15cqw;height:15cqw;', 'font-size:5cqw;')}
+          <div class="min-w-0 flex-1">
+            <div class="font-mono-ui font-extrabold uppercase tracking-wider text-[#0A46FF]" style="font-size:2.4cqw;">👑 #1 CREATOR</div>
+            <div class="font-display font-black truncate" style="font-size:5.2cqw;line-height:1.1;">${escapeHtml(hero.name)}</div>
+            <div class="font-mono-ui font-bold opacity-75 mt-[0.6cqw]" style="font-size:2.7cqw;">~${formatWatchHours(hero.minutes)} · ${hero.count.toLocaleString(c.loc)} ${t('videosWord')}</div>
+          </div>
+        </div>
+      ` : `<div class="p-sub">${t('noChannelData')}</div>`;
+
+      const restHtml = rest.map((ch, i) => {
+        const cur = authorsSortMode === 'hours' ? ch.minutes : ch.count;
+        const pct = Math.max(16, Math.round((cur / maxVal) * 100));
+        const primary = authorsSortMode === 'hours' ? `~${formatWatchHours(ch.minutes)}` : `${ch.count.toLocaleString(c.loc)}`;
+        return `
+          <div class="anim-rise relative overflow-hidden rounded-[3.2cqw] bg-black/20 px-[3.2cqw] py-[2.2cqw]" style="--d: ${160 + i * 65}ms">
+            <div class="bar-grow-x absolute inset-y-0 left-0 bg-white/15 pointer-events-none" style="width:${pct}%;--d:${210 + i * 65}ms"></div>
+            <div class="relative z-10 flex items-center justify-between gap-[2.5cqw]">
+              <div class="flex items-center gap-[2.6cqw] min-w-0 flex-1">
+                <span class="font-display font-black opacity-75" style="font-size:3.8cqw;width:5.5cqw;">#${i + 2}</span>
+                ${renderChannelAvatarHtml(ch, 'width:8.5cqw;height:8.5cqw;', 'font-size:2.7cqw;')}
+                <span class="font-bold truncate" style="font-size:3.7cqw;">${escapeHtml(ch.name)}</span>
+              </div>
+              <span class="font-mono-ui font-extrabold bg-white/20 px-[2.4cqw] py-[0.8cqw] rounded-full shrink-0" style="font-size:2.7cqw;">${primary}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="anim-rise p-kicker" style="--d: 20ms">${t('s3Kicker')}</div>
+        <div class="anim-rise flex flex-wrap items-center justify-between gap-[1.8cqw] mt-[2.2cqw] no-export" style="--d: 50ms" data-interactive="true">
+          <div class="inline-flex rounded-full bg-black/25 p-[0.9cqw] gap-[0.8cqw]">
+            <button type="button" data-sort-authors="hours" class="px-[2.8cqw] py-[1.2cqw] rounded-full font-bold transition ${authorsSortMode === 'hours' ? 'bg-white text-[#0A46FF]' : 'text-white/80'}" style="font-size:2.8cqw;">${t('sortHours')}</button>
+            <button type="button" data-sort-authors="count" class="px-[2.8cqw] py-[1.2cqw] rounded-full font-bold transition ${authorsSortMode === 'count' ? 'bg-white text-[#0A46FF]' : 'text-white/80'}" style="font-size:2.8cqw;">${t('sortVideos')}</button>
+          </div>
+          <button type="button" id="toggle-shorts-authors-btn" class="px-[3cqw] py-[1.4cqw] rounded-full font-bold transition ${authorsExcludeShorts ? 'bg-[#C8FF2E] text-[#111]' : 'bg-black/25 text-white'}" style="font-size:2.8cqw;">
+            ${authorsExcludeShorts ? t('noShorts') : t('plusShorts')}
+          </button>
+        </div>
+        <div class="my-auto space-y-[2.2cqw]">
+          ${heroHtml}
+          <div class="space-y-[1.8cqw]">${restHtml}</div>
+        </div>
+      `;
     }
+
+    function buildHeatmapHtml() {
+      const c = lastRecapCtx;
+      const monthsShort = t('monthsShort');
+      let out = '';
+      for (let m = 0; m < 12; m++) {
+        const daysInMonth = new Date(c.hmYear, m + 1, 0).getDate();
+        let cells = '';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = `${c.hmYear}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const cnt = c.dayCounts[key] || 0;
+          let bg = 'rgba(255,255,255,0.1)';
+          if (cnt > 0) {
+            const ratio = cnt / c.maxDayCount;
+            if (ratio > 0.65) bg = '#C8FF2E';
+            else if (ratio > 0.35) bg = '#5FFFD2';
+            else if (ratio > 0.12) bg = 'rgba(95,255,210,0.55)';
+            else bg = 'rgba(95,255,210,0.28)';
+          }
+          cells += `<i class="hm-cell" style="background:${bg};"></i>`;
+        }
+        out += `<div><div class="hm-month-label">${monthsShort[m]}</div><div class="hm-days">${cells}</div></div>`;
+      }
+      return out;
+    }
+
+    function buildFinalPosterHtml() {
+      const c = lastRecapCtx;
+      const pt = POSTER_THEMES[posterThemeIdx];
+      const top5 = c.topRegHours.slice(0, 5);
+      const isLight = pt.id === 'theme-paper' || pt.id === 'theme-lime';
+      const cardBg = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.12)';
+
+      const swatches = POSTER_THEMES.map((th, idx) => `
+        <button type="button" data-poster-theme="${idx}" aria-label="Theme ${idx + 1}"
+          style="width:7.5cqw;height:7.5cqw;border-radius:999px;background:${th.swatch};border:${idx === posterThemeIdx ? '3px solid currentColor' : '2px solid rgba(127,127,127,0.45)'};transform:${idx === posterThemeIdx ? 'scale(1.16)' : 'scale(1)'};transition:transform .15s;"
+          class="cursor-pointer"></button>
+      `).join('');
+
+      return `
+        <div class="anim-rise flex items-center justify-between" style="--d:30ms">
+          <span class="p-kicker">${t('s8Kicker')}</span>
+          <span class="font-mono-ui font-extrabold px-[2.4cqw] py-[0.8cqw] rounded-full" style="font-size:2.6cqw;background:${cardBg};">${c.labelYear}</span>
+        </div>
+
+        <div class="my-auto space-y-[3cqw]">
+          <!-- Top 5 compact poster block -->
+          <div class="anim-rise rounded-[4cqw] p-[3.6cqw] space-y-[2cqw]" style="background:${cardBg};--d:90ms">
+            <div class="font-mono-ui font-extrabold opacity-75" style="font-size:2.4cqw;letter-spacing:.08em;">${t('s8TopCreators')}</div>
+            ${top5.map((ch, idx) => `
+              <div class="flex items-center justify-between gap-[2.2cqw]">
+                <div class="flex items-center gap-[2.4cqw] min-w-0">
+                  <span class="font-display font-black opacity-70" style="font-size:3.2cqw;width:4.5cqw;">${idx + 1}</span>
+                  ${renderChannelAvatarHtml(ch, 'width:6.8cqw;height:6.8cqw;', 'font-size:2.2cqw;')}
+                  <span class="font-bold truncate" style="font-size:3.4cqw;">${escapeHtml(ch.name)}</span>
+                </div>
+                <span class="font-mono-ui font-bold opacity-80 shrink-0" style="font-size:2.5cqw;">~${formatWatchHours(ch.minutes)}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- 2x2 Summary Stats Grid -->
+          <div class="anim-rise grid grid-cols-2 gap-[2.2cqw]" style="--d:170ms">
+            <div class="rounded-[3.5cqw] p-[3.2cqw]" style="background:${cardBg};">
+              <div class="font-mono-ui opacity-70" style="font-size:2.2cqw;">${t('s8WatchTime')}</div>
+              <div class="font-display font-black mt-[0.6cqw]" style="font-size:5.6cqw;">~${formatWatchHours(c.totalMinutes)}</div>
+            </div>
+            <div class="rounded-[3.5cqw] p-[3.2cqw]" style="background:${cardBg};">
+              <div class="font-mono-ui opacity-70" style="font-size:2.2cqw;">${t('s8TotalViews')}</div>
+              <div class="font-display font-black mt-[0.6cqw]" style="font-size:5.6cqw;">${c.itemsCount.toLocaleString(c.loc)}</div>
+            </div>
+            <div class="rounded-[3.5cqw] p-[3.2cqw]" style="background:${cardBg};">
+              <div class="font-mono-ui opacity-70" style="font-size:2.2cqw;">${t('s8Streak')}</div>
+              <div class="font-display font-black mt-[0.6cqw]" style="font-size:5.6cqw;">${c.maxStreak} ${t('daysShort')}</div>
+            </div>
+            <div class="rounded-[3.5cqw] p-[3.2cqw]" style="background:${cardBg};">
+              <div class="font-mono-ui opacity-70" style="font-size:2.2cqw;">${t('s8Dna')}</div>
+              <div class="font-display font-black mt-[0.6cqw]" style="font-size:5.6cqw;">${c.dnaCodeStr}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme swatches + Save/Share CTA (hidden in PNG export) -->
+        <div class="space-y-[2.6cqw] no-export" data-interactive="true">
+          <div class="flex items-center justify-center gap-[3.5cqw]">${swatches}</div>
+          <button type="button" id="poster-save-btn"
+            class="w-full py-[3.2cqw] rounded-full font-display font-extrabold shadow-xl transition active:scale-95"
+            style="font-size:3.6cqw;background:${isLight ? '#121110' : '#FFFFFF'};color:${isLight ? '#FFFFFF' : '#121110'};">
+            ${t('s8SaveBtn')}
+          </button>
+        </div>
+        <div class="hidden exporting-show text-center font-mono-ui opacity-65" style="font-size:2.3cqw;">open-youtube-recap</div>
+      `;
+    }
+
+    function buildSlides() {
+      const c = lastRecapCtx;
+      const totalFmtMins = Math.max(1, c.regularMinutes + c.shortsMinutes + c.musicMinutes);
+      const regTimePct = Math.round((c.regularMinutes / totalFmtMins) * 100);
+      const shortsTimePct = Math.round((c.shortsMinutes / totalFmtMins) * 100);
+      const musicTimePct = Math.max(0, 100 - regTimePct - shortsTimePct);
+
+      const longestShortsText = c.longestShortsRun
+        ? t('shortsInRow', {
+            count: c.longestShortsRun.count,
+            mins: c.longestShortsRun.minutes,
+            date: c.longestShortsRun.date.toLocaleDateString(c.loc, { day: 'numeric', month: 'short' }),
+            time: c.longestShortsRun.date.toLocaleTimeString(c.loc, { hour: '2-digit', minute: '2-digit' })
+          })
+        : t('noShortsMarathon');
+
+      const seasonsLabels = t('seasons');
+
+      slides = [
+        // 1. TOTAL PLAYBACK (Paper Editorial + YouTube Red)
+        {
+          theme: 'theme-paper',
+          blobs: ['#FF0033', '#FF8A00'],
+          confetti: true,
+          shapes: `
+            <svg class="spin-ring" viewBox="0 0 200 200">
+              <defs><path id="txtCircle" d="M 100,100 m -74,0 a 74,74 0 1,1 148,0 a 74,74 0 1,1 -148,0"/></defs>
+              <text fill="#FF0033" font-family="Unbounded" font-weight="900" font-size="11.5" letter-spacing="3">
+                <textPath href="#txtCircle">OPEN YOUTUBE RECAP • ${c.labelYear} • OPEN YOUTUBE RECAP • ${c.labelYear} • </textPath>
+              </text>
+            </svg>
+            <div class="drift-orb" style="width:46cqw;height:46cqw;top:-10cqw;right:-14cqw;background:#FF0033;opacity:.12;"></div>
+          `,
+          html: `
+            <div class="anim-rise p-kicker text-[#E6002E]" style="--d:30ms">${t('s1Kicker')}</div>
+            <div class="my-auto space-y-[3.2cqw]">
+              <div class="anim-pop p-hero-num text-[#121110]" style="--d:90ms" data-countup="${c.itemsCount}">${c.itemsCount.toLocaleString(c.loc)}</div>
+              <div class="anim-rise p-h2" style="--d:170ms">
+                ${t('s1Sub')}
+                ${c.yoyDeltaPct !== null ? `<span class="inline-block ml-[1.5cqw] px-[2.4cqw] py-[0.8cqw] rounded-full bg-[#FF0033] text-white font-mono-ui align-middle" style="font-size:3cqw;">${c.yoyDeltaPct >= 0 ? '+' : ''}${c.yoyDeltaPct}% ${t('vsYear', { year: c.prevTargetYear })}</span>` : ''}
+              </div>
+              <div class="anim-rise inline-flex flex-col gap-[1cqw] bg-[#121110] text-[#F4EFE6] px-[4.2cqw] py-[3.2cqw] rounded-[4cqw]" style="--d:250ms">
+                <span class="font-display font-black text-[#C8FF2E]" style="font-size:6.2cqw;">⏱ ~${formatWatchHours(c.totalMinutes)}</span>
+                <span class="font-mono-ui opacity-85" style="font-size:2.8cqw;">${c.funTimeText}</span>
+              </div>
+              <div class="anim-rise flex flex-wrap gap-[1.8cqw]" style="--d:320ms">
+                <span class="px-[3cqw] py-[1.4cqw] rounded-full bg-black/10 font-mono-ui font-bold" style="font-size:2.8cqw;">🎬 ${c.regularCount.toLocaleString(c.loc)}</span>
+                <span class="px-[3cqw] py-[1.4cqw] rounded-full bg-[#FF0033]/15 text-[#B80024] font-mono-ui font-bold" style="font-size:2.8cqw;">📱 ${c.shortsCount.toLocaleString(c.loc)} Shorts</span>
+                <span class="px-[3cqw] py-[1.4cqw] rounded-full bg-black/10 font-mono-ui font-bold" style="font-size:2.8cqw;">🎵 ${c.musicPct}%</span>
+              </div>
+            </div>
+            <div class="anim-rise p-mono opacity-60" style="--d:380ms">${t('s1TapHint')}</div>
+          `
+        },
+
+        // 2. INTERACTIVE QUIZ: GUESS YOUR #1 CREATOR
+        {
+          theme: 'theme-indigo',
+          blobs: ['#6C4BFF', '#C8FF2E'],
+          isQuizSlide: true,
+          shapes: `
+            <div class="drift-orb" style="width:65cqw;height:65cqw;bottom:-20cqw;left:-18cqw;background:#6C4BFF;opacity:.25;filter:blur(30px);"></div>
+            <div class="drift-orb" style="width:45cqw;height:45cqw;top:12cqw;right:-15cqw;background:#C8FF2E;opacity:.14;filter:blur(26px);"></div>
+          `,
+          html: `
+            <div class="anim-rise p-kicker text-[#C8FF2E]" style="--d:30ms">${t('s2Kicker')}</div>
+            <div class="my-auto space-y-[4cqw]">
+              <div class="space-y-[1.8cqw]">
+                <div class="anim-rise p-h1" style="--d:80ms">${t('s2Title')}</div>
+                <div class="anim-rise p-sub" style="--d:140ms">${t('s2Sub')}</div>
+              </div>
+              <div class="space-y-[2.4cqw]" data-interactive="true">
+                ${c.quizOptions.map((ch, idx) => `
+                  <button type="button" class="quiz-opt anim-rise" data-quiz-name="${escapeHtml(ch.name)}" style="--d:${190 + idx * 65}ms">
+                    <span class="truncate">${escapeHtml(ch.name)}</span>
+                    <span class="opacity-60 font-mono-ui" style="font-size:3cqw;">?</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div id="quiz-feedback" class="min-h-[6cqw] font-display font-bold text-[#C8FF2E]" style="font-size:3.8cqw;"></div>
+            </div>
+          `
+        },
+
+        // 3. TOP 5 CREATORS
+        {
+          theme: 'theme-electric',
+          blobs: ['#0A46FF', '#00D4FF'],
+          isAuthorsSlide: true,
+          shapes: `
+            <div class="drift-orb" style="width:70cqw;height:70cqw;top:-22cqw;right:-24cqw;background:#00E5FF;opacity:.22;filter:blur(32px);"></div>
+          `,
+          html: buildAuthorsInnerHtml()
+        },
+
+        // 4. FORMATS & RECORD SHORTS MARATHON
+        {
+          theme: 'theme-noir',
+          blobs: ['#FF0033', '#FFB800'],
+          shapes: `
+            <div class="drift-orb" style="width:55cqw;height:55cqw;top:-14cqw;left:-16cqw;background:#FF0033;opacity:.22;filter:blur(34px);"></div>
+            <div class="drift-orb" style="width:50cqw;height:50cqw;bottom:-15cqw;right:-15cqw;background:#FFB800;opacity:.16;filter:blur(34px);"></div>
+          `,
+          html: `
+            <div class="anim-rise p-kicker text-[#FF2E63]" style="--d:30ms">${t('s4Kicker')}</div>
+            <div class="my-auto space-y-[4.5cqw]">
+              <div class="anim-rise p-h1" style="--d:90ms">
+                ${c.shortsPct >= 48 ? t('balanceShorts') : (c.musicPct >= 32 ? t('balanceMusic') : t('balanceLong'))}
+              </div>
+
+              <div class="anim-rise space-y-[2.6cqw]" style="--d:160ms">
+                <div class="flex rounded-full overflow-hidden bg-white/10 p-[0.9cqw] gap-[0.9cqw]" style="height:5.4cqw;">
+                  <div class="h-full rounded-l-full bg-[#38BDF8]" style="width:${Math.max(5, regTimePct)}%"></div>
+                  <div class="h-full bg-[#FF0033]" style="width:${Math.max(5, shortsTimePct)}%"></div>
+                  <div class="h-full rounded-r-full bg-[#FFB800]" style="width:${Math.max(5, musicTimePct)}%"></div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-[2.2cqw] text-center">
+                  <div class="rounded-[3.5cqw] bg-white/8 border border-white/10 p-[3cqw]">
+                    <div class="font-mono-ui font-bold text-[#38BDF8]" style="font-size:2.5cqw;">🎬 ${t('fmtVideo')}</div>
+                    <div class="font-display font-black mt-[1cqw]" style="font-size:4.4cqw;">~${formatWatchHours(c.regularMinutes)}</div>
+                    <div class="font-mono-ui opacity-65 mt-[0.5cqw]" style="font-size:2.4cqw;">${c.regularPct}%</div>
+                  </div>
+                  <div class="rounded-[3.5cqw] bg-white/8 border border-[#FF0033]/40 p-[3cqw]">
+                    <div class="font-mono-ui font-bold text-[#FF4D6D]" style="font-size:2.5cqw;">📱 ${t('fmtShorts')}</div>
+                    <div class="font-display font-black mt-[1cqw]" style="font-size:4.4cqw;">~${formatWatchHours(c.shortsMinutes)}</div>
+                    <div class="font-mono-ui opacity-65 mt-[0.5cqw]" style="font-size:2.4cqw;">${c.shortsPct}%</div>
+                  </div>
+                  <div class="rounded-[3.5cqw] bg-white/8 border border-white/10 p-[3cqw]">
+                    <div class="font-mono-ui font-bold text-[#FFB800]" style="font-size:2.5cqw;">🎵 ${t('fmtMusic')}</div>
+                    <div class="font-display font-black mt-[1cqw]" style="font-size:4.4cqw;">~${formatWatchHours(c.musicMinutes)}</div>
+                    <div class="font-mono-ui opacity-65 mt-[0.5cqw]" style="font-size:2.4cqw;">${c.musicPct}%</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="anim-pop rounded-[4cqw] bg-gradient-to-r from-[#FF0033]/25 to-[#FF6B00]/20 border border-[#FF0033]/40 p-[4cqw] space-y-[1.2cqw]" style="--d:250ms">
+                <div class="font-mono-ui font-extrabold text-[#FF8FA3]" style="font-size:2.6cqw;letter-spacing:.06em;">${t('recordShortsTitle')}</div>
+                <div class="font-display font-extrabold" style="font-size:4cqw;line-height:1.25;">${escapeHtml(longestShortsText)}</div>
+              </div>
+            </div>
+            <div class="anim-rise p-mono opacity-55" style="--d:320ms">${t('shortsDetectNote')}</div>
+          `
+        },
+
+        // 5. YOUTUBE ERAS (4 SEASONS) + ON REPEAT
+        {
+          theme: 'theme-amber',
+          blobs: ['#FFB800', '#FF5500'],
+          shapes: `
+            <div class="drift-orb" style="width:65cqw;height:65cqw;bottom:-22cqw;right:-20cqw;background:#FF4D00;opacity:.2;filter:blur(28px);"></div>
+          `,
+          html: `
+            <div class="anim-rise p-kicker" style="--d:30ms">${t('s5Kicker')}</div>
+            <div class="anim-rise p-h2 mt-[1.4cqw]" style="--d:75ms">${t('s5Title')}</div>
+            <div class="my-auto space-y-[2.2cqw]">
+              <div class="grid grid-cols-2 gap-[2.2cqw]">
+                ${c.eras.map((e, i) => `
+                  <div class="anim-pop rounded-[3.8cqw] bg-[#16110A]/12 border border-[#16110A]/15 p-[3cqw] flex flex-col gap-[1.8cqw]" style="--d:${120 + i * 65}ms">
+                    <div class="font-mono-ui font-extrabold opacity-75" style="font-size:2.5cqw;">${seasonsLabels[i]}</div>
+                    ${e.top ? `
+                      <div class="flex items-center gap-[2cqw] min-w-0">
+                        ${renderChannelAvatarHtml(e.top, 'width:8.5cqw;height:8.5cqw;', 'font-size:2.6cqw;')}
+                        <div class="min-w-0">
+                          <div class="font-display font-extrabold truncate" style="font-size:3.2cqw;">${escapeHtml(e.top.name)}</div>
+                          <div class="font-mono-ui opacity-75" style="font-size:2.3cqw;">~${formatWatchHours(e.top.minutes)}</div>
+                        </div>
+                      </div>
+                    ` : `<div class="font-mono-ui opacity-55" style="font-size:2.8cqw;">—</div>`}
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="anim-rise rounded-[3.8cqw] bg-[#16110A] text-[#FFF8E7] p-[3.4cqw] space-y-[1.2cqw]" style="--d:360ms">
+                <div class="font-mono-ui font-bold text-[#FFB800]" style="font-size:2.4cqw;">${t('mostRewatched')} · ${c.topVideoViews} ${pluralizeTimes(c.topVideoViews)}</div>
+                <div class="font-bold line-clamp-2" style="font-size:3.5cqw;line-height:1.25;">«${escapeHtml(c.topVideoTitle)}»</div>
+                ${c.topMusicArtist ? `<div class="pt-[1.2cqw] border-t border-white/15 font-mono-ui opacity-85 truncate" style="font-size:2.5cqw;">${t('topMusicArtist')}: <b>${escapeHtml(c.topMusicArtist.name)}</b> (${c.topMusicArtist.count.toLocaleString(c.loc)} ${t('playsShort')})</div>` : ''}
+              </div>
+            </div>
+          `
+        },
+
+        // 6. 365-DAY HEATMAP & STREAK
+        {
+          theme: 'theme-emerald',
+          blobs: ['#092C24', '#5FFFD2'],
+          shapes: `
+            <div class="drift-orb" style="width:65cqw;height:65cqw;top:-20cqw;right:-18cqw;background:#5FFFD2;opacity:.14;filter:blur(34px);"></div>
+          `,
+          html: `
+            <div class="anim-rise p-kicker text-[#5FFFD2]" style="--d:30ms">${t('s6Kicker')}</div>
+            <div class="anim-rise p-h2 mt-[1cqw]" style="--d:75ms">${t('s6Title')}</div>
+            <div class="my-auto space-y-[3.2cqw]">
+              <div class="anim-rise rounded-[4cqw] bg-black/25 border border-white/10 p-[3.2cqw]" style="--d:130ms">
+                <div class="hm-grid">${buildHeatmapHtml()}</div>
+              </div>
+              <div class="anim-rise grid grid-cols-2 gap-[2.4cqw]" style="--d:220ms">
+                <div class="rounded-[3.5cqw] bg-white/10 p-[3.2cqw]">
+                  <div class="font-display font-black text-[#C8FF2E]" style="font-size:6.8cqw;">${c.peakHourFormatted}</div>
+                  <div class="font-mono-ui opacity-75 mt-[0.5cqw]" style="font-size:2.5cqw;">${t('peakHourLabel')}</div>
+                </div>
+                <div class="rounded-[3.5cqw] bg-white/10 p-[3.2cqw]">
+                  <div class="font-display font-black text-[#5FFFD2]" style="font-size:6.8cqw;"><span data-countup="${c.maxStreak}">${c.maxStreak}</span> ${t('daysShort')}</div>
+                  <div class="font-mono-ui opacity-75 mt-[0.5cqw]" style="font-size:2.5cqw;">${t('maxStreakLabel')}</div>
+                </div>
+              </div>
+            </div>
+            <div class="anim-rise font-mono-ui font-bold bg-black/25 px-[3.4cqw] py-[2.2cqw] rounded-[3cqw]" style="font-size:2.8cqw;--d:290ms">
+              ${t('recordDayLabel')} ${c.bestDay ? `${c.bestDay[1].toLocaleString(c.loc)} ${t('videosWord')} (${escapeHtml(c.bestDay[0])})` : '—'}
+            </div>
+          `
+        },
+
+        // 7. YOUTUBE DNA (4-LETTER PERSONALITY CODE)
+        {
+          theme: 'theme-dna',
+          blobs: ['#FF2E88', '#6C4BFF'],
+          shapes: `
+            <div class="drift-orb" style="width:70cqw;height:70cqw;top:25cqw;left:-25cqw;background:#FF2E88;opacity:.25;filter:blur(36px);"></div>
+          `,
+          html: `
+            <div class="anim-rise p-kicker text-[#FFD6E7]" style="--d:30ms">${t('s7Kicker')}</div>
+            <div class="my-auto space-y-[4.5cqw]">
+              <div class="flex gap-[2.2cqw]">
+                ${c.dnaLetters.map((d, i) => `
+                  <div class="dna-card anim-pop" style="--d:${90 + i * 75}ms">
+                    <div class="font-display font-black" style="font-size:11cqw;line-height:1;">${d.code}</div>
+                    <div class="font-mono-ui font-bold uppercase opacity-85 mt-[1.2cqw]" style="font-size:2.2cqw;">${d.label}</div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="space-y-[2.4cqw]">
+                ${c.dnaLetters.map((d, i) => `
+                  <div class="anim-rise space-y-[1cqw]" style="--d:${260 + i * 60}ms">
+                    <div class="flex justify-between font-mono-ui font-bold" style="font-size:2.7cqw;">
+                      <span>${d.label}</span><span>${d.pct}%</span>
+                    </div>
+                    <div class="rounded-full bg-white/20 overflow-hidden" style="height:2.4cqw;">
+                      <div class="bar-grow-x h-full rounded-full bg-white" style="width:${Math.max(10, d.pct)}%;--d:${310 + i * 60}ms"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="anim-rise p-sub opacity-90" style="--d:460ms">
+                ${t('dnaDesc', { channels: c.uniqueChannels.toLocaleString(c.loc), days: c.activeDays })}
+              </div>
+            </div>
+          `
+        },
+
+        // 8. FINAL SHAREABLE POSTER WITH 4 THEME SWATCHES
+        {
+          theme: POSTER_THEMES[posterThemeIdx].id,
+          blobs: ['#E6002E', '#6C4BFF'],
+          confetti: true,
+          isPosterSlide: true,
+          shapes: `
+            <div class="drift-orb" style="width:65cqw;height:65cqw;top:-22cqw;right:-22cqw;background:rgba(255,255,255,0.14);filter:blur(28px);"></div>
+          `,
+          html: buildFinalPosterHtml()
+        }
+      ];
+    }
+
+    // ==================== STORY ENGINE ====================
+    function cancelCountUps() { countUpRafIds.forEach(id => cancelAnimationFrame(id)); countUpRafIds = []; }
 
     function flushCountUps() {
       cancelCountUps();
+      const loc = t('locale');
       storyCard.querySelectorAll('[data-countup]').forEach(el => {
         const target = Number(el.dataset.countup);
-        if (!isNaN(target)) el.textContent = target.toLocaleString('ru-RU');
+        if (!isNaN(target)) el.textContent = target.toLocaleString(loc);
       });
     }
 
     function runCountUps() {
       cancelCountUps();
+      const loc = t('locale');
       storyCard.querySelectorAll('[data-countup]').forEach(el => {
         const target = Number(el.dataset.countup);
-        if (isNaN(target) || target <= 0) return;
-        const duration = 760;
-        const startTs = performance.now();
+        if (isNaN(target) || target <= 1) return;
+        const start = performance.now();
+        const dur = 850;
         function step(now) {
-          const t = Math.min(1, (now - startTs) / duration);
-          const eased = 1 - Math.pow(1 - t, 3);
-          el.textContent = Math.round(target * eased).toLocaleString('ru-RU');
-          if (t < 1) {
-            const rafId = requestAnimationFrame(step);
-            countUpRafIds.push(rafId);
-          }
+          const p = Math.min(1, (now - start) / dur);
+          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString(loc);
+          if (p < 1) countUpRafIds.push(requestAnimationFrame(step));
         }
-        el.textContent = '0';
-        const rafId = requestAnimationFrame(step);
-        countUpRafIds.push(rafId);
+        countUpRafIds.push(requestAnimationFrame(step));
       });
     }
 
-    function stopAutoProgress() {
-      if (progressRafId) {
-        cancelAnimationFrame(progressRafId);
-        progressRafId = null;
-      }
-    }
+    function stopAutoProgress() { if (progressRafId) { cancelAnimationFrame(progressRafId); progressRafId = null; } }
 
     function startAutoProgress() {
       stopAutoProgress();
@@ -2369,21 +2024,15 @@
       function tick(now) {
         const dt = now - lastTickTs;
         lastTickTs = now;
-        if (!isAutoplayPaused && !isHolding && !recapScreen.classList.contains('hidden')) {
+        const curSlideObj = slides[currentSlide];
+        const waitingOnQuiz = curSlideObj?.isQuizSlide && !quizAnswered;
+        const isLast = currentSlide === slides.length - 1;
+        if (!isAutoplayPaused && !isHolding && !waitingOnQuiz && !isLast) {
           slideElapsedMs += dt;
           const pct = Math.min(100, (slideElapsedMs / SLIDE_DURATION) * 100);
-          const activeFill = progressBars.querySelector(`[data-bar="${currentSlide}"]`);
-          if (activeFill) activeFill.style.width = `${pct}%`;
-
-          if (slideElapsedMs >= SLIDE_DURATION) {
-            if (currentSlide < slides.length - 1) {
-              goNext();
-              return;
-            } else {
-              stopAutoProgress();
-              return;
-            }
-          }
+          const bar = progressBars.querySelector(`[data-bar="${currentSlide}"]`);
+          if (bar) bar.style.width = `${pct}%`;
+          if (slideElapsedMs >= SLIDE_DURATION) { goNext(); return; }
         }
         progressRafId = requestAnimationFrame(tick);
       }
@@ -2392,62 +2041,114 @@
 
     function updateAutoplayBtn() {
       autoplayBtn.textContent = isAutoplayPaused ? '▶' : '⏸';
-      autoplayBtn.classList.toggle('bg-rose-600/80', isAutoplayPaused);
+    }
+
+    function bindSlideInteractive() {
+      // Quiz buttons
+      storyCard.querySelectorAll('[data-quiz-name]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (quizAnswered) return;
+          quizAnswered = true;
+          const picked = btn.dataset.quizName;
+          const winnerName = lastRecapCtx.quizWinner?.name || '';
+          const fb = document.getElementById('quiz-feedback');
+          storyCard.querySelectorAll('[data-quiz-name]').forEach(b => {
+            if (b.dataset.quizName === winnerName) {
+              b.classList.add('is-right');
+              b.querySelector('span:last-child').textContent = '✓';
+            } else if (b === btn) {
+              b.classList.add('is-wrong');
+              b.querySelector('span:last-child').textContent = '✕';
+            }
+          });
+          if (picked === winnerName) {
+            if (fb) fb.textContent = t('s2Right');
+            launchConfetti(['#C8FF2E', '#FFFFFF', '#6C4BFF']);
+          } else {
+            if (fb) fb.textContent = t('s2Wrong', { name: winnerName });
+          }
+          slideElapsedMs = SLIDE_DURATION - 2200;
+        });
+      });
+
+      // Authors controls
+      storyCard.querySelectorAll('[data-sort-authors]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (btn.dataset.sortAuthors !== authorsSortMode) {
+            authorsSortMode = btn.dataset.sortAuthors;
+            slides[currentSlide].html = buildAuthorsInnerHtml();
+            storyCard.innerHTML = slides[currentSlide].html;
+            bindSlideInteractive();
+          }
+        });
+      });
+      const shBtn = document.getElementById('toggle-shorts-authors-btn');
+      if (shBtn) {
+        shBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          authorsExcludeShorts = !authorsExcludeShorts;
+          slides[currentSlide].html = buildAuthorsInnerHtml();
+          storyCard.innerHTML = slides[currentSlide].html;
+          bindSlideInteractive();
+        });
+      }
+
+      // Poster theme swatches
+      storyCard.querySelectorAll('[data-poster-theme]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          posterThemeIdx = Number(btn.dataset.posterTheme) || 0;
+          const pt = POSTER_THEMES[posterThemeIdx];
+          slides[currentSlide].theme = pt.id;
+          slides[currentSlide].html = buildFinalPosterHtml();
+          storyStage.className = `recap-stage ${pt.id}`;
+          storyCard.innerHTML = slides[currentSlide].html;
+          bindSlideInteractive();
+        });
+      });
+
+      const posterSave = document.getElementById('poster-save-btn');
+      if (posterSave) {
+        posterSave.addEventListener('click', (e) => { e.stopPropagation(); exportCurrentSlide(posterSave); });
+      }
     }
 
     function renderSlide() {
       const slide = slides[currentSlide];
-      if (slide.isAuthorsSlide) {
-        slide.html = buildAuthorsSlideHtml();
+      if (slide.isAuthorsSlide) slide.html = buildAuthorsInnerHtml();
+      if (slide.isPosterSlide) {
+        slide.theme = POSTER_THEMES[posterThemeIdx].id;
+        slide.html = buildFinalPosterHtml();
       }
-      const enterClass = navDirection === 'prev' ? 'slide-enter-left' : 'slide-enter-right';
 
       if (slide.blobs) {
         blob1.style.background = slide.blobs[0];
         blob2.style.background = slide.blobs[1];
       }
 
-      storyCard.className = `story-card w-full rounded-3xl p-5 sm:p-7 flex flex-col justify-between shadow-2xl relative overflow-hidden select-none ${slide.bg}`;
-      storyCard.innerHTML = `
-        <div class="card-noise"></div>
-        <div class="card-sheen"></div>
-        <div data-slide-body class="${enterClass} relative z-10 flex flex-col justify-between h-full">
-          ${slide.html}
-        </div>
-      `;
+      storyStage.className = `recap-stage ${slide.theme}`;
+      stageShapes.innerHTML = slide.shapes || '';
+      storyCard.innerHTML = slide.html;
+      bindSlideInteractive();
 
-      if (slide.isAuthorsSlide) {
-        bindAuthorsSlideControls();
-      }
+      progressBars.innerHTML = slides.map((_, i) => {
+        const cls = i < currentSlide ? 'done' : (i === currentSlide ? 'active' : '');
+        const w = i < currentSlide ? '100%' : '0%';
+        return `<div class="story-bar-track ${cls}" data-jump="${i}"><div class="story-bar-fill" data-bar="${i}" style="width:${w};"></div></div>`;
+      }).join('');
 
-      progressBars.innerHTML = slides
-        .map((_, i) => {
-          const initialWidth = i < currentSlide ? '100%' : '0%';
-          return `
-            <button type="button" data-jump="${i}" aria-label="Слайд ${i + 1}" class="h-1.5 flex-1 rounded-full bg-white/20 overflow-hidden cursor-pointer hover:bg-white/30 transition">
-              <div data-bar="${i}" class="h-full bg-white rounded-full" style="width: ${initialWidth};"></div>
-            </button>
-          `;
-        })
-        .join('');
-
-      progressBars.querySelectorAll('[data-jump]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetIdx = Number(btn.dataset.jump);
-          if (targetIdx !== currentSlide) {
-            navDirection = targetIdx > currentSlide ? 'next' : 'prev';
-            currentSlide = targetIdx;
-            renderSlide();
-          }
+      progressBars.querySelectorAll('[data-jump]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(el.dataset.jump);
+          if (idx !== currentSlide) { currentSlide = idx; renderSlide(); }
         });
       });
 
       prevBtn.disabled = currentSlide === 0;
       nextBtn.disabled = currentSlide === slides.length - 1;
-      prevBtn.classList.toggle('opacity-40', currentSlide === 0);
-      prevBtn.classList.toggle('cursor-not-allowed', currentSlide === 0);
-      nextBtn.classList.toggle('opacity-40', currentSlide === slides.length - 1);
-      nextBtn.classList.toggle('cursor-not-allowed', currentSlide === slides.length - 1);
 
       slideElapsedMs = 0;
       runCountUps();
@@ -2455,137 +2156,15 @@
       if (slide.confetti) launchConfetti();
     }
 
-    function goPrev() {
-      if (currentSlide > 0) {
-        navDirection = 'prev';
-        currentSlide--;
-        renderSlide();
-      }
-    }
-
-    function goNext() {
-      if (currentSlide < slides.length - 1) {
-        navDirection = 'next';
-        currentSlide++;
-        renderSlide();
-      }
-    }
+    function goPrev() { if (currentSlide > 0) { currentSlide--; renderSlide(); } }
+    function goNext() { if (currentSlide < slides.length - 1) { currentSlide++; renderSlide(); } }
 
     prevBtn.addEventListener('click', goPrev);
     nextBtn.addEventListener('click', goNext);
+    autoplayBtn.addEventListener('click', (e) => { e.stopPropagation(); isAutoplayPaused = !isAutoplayPaused; updateAutoplayBtn(); });
 
-    autoplayBtn.addEventListener('click', () => {
-      isAutoplayPaused = !isAutoplayPaused;
-      updateAutoplayBtn();
-    });
-
-    // 3D-наклон карточки + блик на десктопе
-    storyCard.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || storyCard.classList.contains('exporting-png')) return;
-      const rect = storyCard.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width;
-      const ny = (e.clientY - rect.top) / rect.height;
-      const rotY = (nx - 0.5) * 9;
-      const rotX = (0.5 - ny) * 9;
-      storyCard.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-      storyCard.style.setProperty('--mx', `${(nx * 100).toFixed(1)}%`);
-      storyCard.style.setProperty('--my', `${(ny * 100).toFixed(1)}%`);
-    });
-
-    storyCard.addEventListener('pointerleave', () => {
-      storyCard.style.transform = '';
-      storyCard.style.setProperty('--mx', '50%');
-      storyCard.style.setProperty('--my', '20%');
-    });
-
-    // Тапы (влево/вправо), свайпы и удержание для паузы
-    let pointerStartX = 0;
-    let pointerStartY = 0;
-    let holdTimeout = null;
-    let pointerStartedOnInteractive = false;
-
-    storyCard.addEventListener('pointerdown', (e) => {
-      pointerStartedOnInteractive = Boolean(e.target.closest('button, a, input, select, [data-interactive]'));
-      if (pointerStartedOnInteractive) return;
-      pointerStartX = e.clientX;
-      pointerStartY = e.clientY;
-      isHolding = false;
-      clearTimeout(holdTimeout);
-      holdTimeout = setTimeout(() => {
-        isHolding = true;
-      }, 180);
-    });
-
-    storyCard.addEventListener('pointerup', (e) => {
-      clearTimeout(holdTimeout);
-      if (pointerStartedOnInteractive || e.target.closest('button, a, input, select, [data-interactive]')) {
-        pointerStartedOnInteractive = false;
-        isHolding = false;
-        return;
-      }
-      if (isHolding) {
-        isHolding = false;
-        return;
-      }
-      const dx = e.clientX - pointerStartX;
-      const dy = e.clientY - pointerStartY;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-        if (dx < 0) goNext();
-        else goPrev();
-      } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
-        const rect = storyCard.getBoundingClientRect();
-        const relX = (e.clientX - rect.left) / rect.width;
-        if (relX < 0.35) goPrev();
-        else goNext();
-      }
-    });
-
-    storyCard.addEventListener('pointercancel', () => {
-      clearTimeout(holdTimeout);
-      pointerStartedOnInteractive = false;
-      isHolding = false;
-    });
-
-    // Модальное окно гайда (как скачать только watch-history.json)
-    const guideModal = document.getElementById('guide-modal');
-    const openGuideBtn = document.getElementById('open-guide-btn');
-    const closeGuideBtn = document.getElementById('close-guide-btn');
-    const closeGuideBtnBottom = document.getElementById('close-guide-btn-bottom');
-
-    function openGuideModal() {
-      guideModal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeGuideModal() {
-      guideModal.classList.add('hidden');
-      document.body.style.overflow = '';
-    }
-    if (openGuideBtn) openGuideBtn.addEventListener('click', openGuideModal);
-    if (closeGuideBtn) closeGuideBtn.addEventListener('click', closeGuideModal);
-    if (closeGuideBtnBottom) closeGuideBtnBottom.addEventListener('click', closeGuideModal);
-    if (guideModal) {
-      guideModal.addEventListener('click', (e) => {
-        if (e.target === guideModal) closeGuideModal();
-      });
-    }
-
-    // Навигация с клавиатуры (стрелки + пробел для паузы + Escape для модалки)
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && guideModal && !guideModal.classList.contains('hidden')) {
-        closeGuideModal();
-        return;
-      }
-      if (recapScreen.classList.contains('hidden')) return;
-      if (e.key === 'ArrowRight') goNext();
-      else if (e.key === 'ArrowLeft') goPrev();
-      else if (e.key === ' ') {
-        e.preventDefault();
-        isAutoplayPaused = !isAutoplayPaused;
-        updateAutoplayBtn();
-      }
-    });
-
-    document.getElementById('reset-btn').addEventListener('click', () => {
+    resetBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       currentAnalysisRunId++;
       stopAutoProgress();
       cancelCountUps();
@@ -2593,57 +2172,83 @@
       blob2.style.background = '#6366f1';
       recapScreen.classList.add('hidden');
       uploadScreen.classList.remove('hidden');
+      document.body.classList.remove('recap-active');
       fileInput.value = '';
     });
 
-    // Сохранение / нативный Share карточки в PNG (без 3D-наклона и недокрученных счётчиков)
-    downloadBtn.addEventListener('click', async () => {
-      if (typeof html2canvas !== 'function') {
-        alert(t('errExportLib'));
-        return;
+    // Touch / Click navigation on stage
+    let pStartX = 0, pStartY = 0, holdTimer = null, pInteractive = false;
+    storyStage.addEventListener('pointerdown', (e) => {
+      pInteractive = Boolean(e.target.closest('button, a, input, [data-interactive], [data-jump]'));
+      if (pInteractive) return;
+      pStartX = e.clientX; pStartY = e.clientY; isHolding = false;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => { isHolding = true; }, 190);
+    });
+    storyStage.addEventListener('pointerup', (e) => {
+      clearTimeout(holdTimer);
+      if (pInteractive || e.target.closest('button, a, input, [data-interactive], [data-jump]')) {
+        pInteractive = false; isHolding = false; return;
       }
+      if (isHolding) { isHolding = false; return; }
+      const dx = e.clientX - pStartX, dy = e.clientY - pStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) goNext(); else goPrev();
+      } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+        const rect = storyStage.getBoundingClientRect();
+        if ((e.clientX - rect.left) / rect.width < 0.34) goPrev(); else goNext();
+      }
+    });
+    storyStage.addEventListener('pointercancel', () => { clearTimeout(holdTimer); pInteractive = false; isHolding = false; });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeYearDropdown();
+      if (recapScreen.classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') goNext();
+      else if (e.key === 'ArrowLeft') goPrev();
+      else if (e.key === ' ') { e.preventDefault(); isAutoplayPaused = !isAutoplayPaused; updateAutoplayBtn(); }
+    });
+
+    // Export / Native Share PNG
+    async function exportCurrentSlide(triggerBtn = downloadBtn) {
+      if (typeof html2canvas !== 'function') { alert(t('errExportLib')); return; }
       const wasPaused = isAutoplayPaused;
       isAutoplayPaused = true;
       flushCountUps();
-      storyCard.classList.add('exporting-png');
+      storyStage.classList.add('exporting-png');
+      const prevHtml = triggerBtn.innerHTML;
+      triggerBtn.disabled = true;
+      if (triggerBtn.id === 'poster-save-btn') triggerBtn.textContent = t('s8Saving');
 
-      const originalText = downloadBtn.innerHTML;
-      downloadBtn.disabled = true;
-      downloadBtn.textContent = t('savingMsg');
       try {
-        const exportScale = window.innerWidth < 640 ? 2 : 2.5;
-        const canvas = await html2canvas(storyCard, { scale: exportScale, backgroundColor: null, useCORS: true });
-        const fileName = `youtube-recap-slide-${currentSlide + 1}.png`;
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-
-        // Нативный Share на мобильных (Stories / Telegram / Сохранить в галерею)
+        const canvas = await html2canvas(storyStage, { scale: window.innerWidth < 640 ? 2 : 2.5, backgroundColor: null, useCORS: true });
+        const fileName = `open-youtube-recap-${currentSlide + 1}.png`;
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         if (isMobile && blob && navigator.share && navigator.canShare) {
           const file = new File([blob], fileName, { type: 'image/png' });
           if (navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({ files: [file], title: 'Open YouTube Recap' });
-              return;
-            } catch (shareErr) {
-              if (shareErr && shareErr.name === 'AbortError') return;
-            }
+            try { await navigator.share({ files: [file], title: 'Open YouTube Recap' }); return; }
+            catch (err) { if (err && err.name === 'AbortError') return; }
           }
         }
-
         const link = document.createElement('a');
         link.download = fileName;
         link.href = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
         link.click();
         if (blob) setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-      } catch (err) {
+      } catch (_) {
         alert(t('errExportFailed'));
       } finally {
-        storyCard.classList.remove('exporting-png');
+        storyStage.classList.remove('exporting-png');
         isAutoplayPaused = wasPaused;
-        downloadBtn.disabled = false;
-        downloadBtn.innerHTML = originalText;
+        triggerBtn.disabled = false;
+        triggerBtn.innerHTML = prevHtml;
       }
-    });
+    }
+
+    downloadBtn.addEventListener('click', (e) => { e.stopPropagation(); exportCurrentSlide(downloadBtn); });
   </script>
 </body>
 
