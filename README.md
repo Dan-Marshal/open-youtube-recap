@@ -2,7 +2,7 @@
 
 100% client-side YouTube Recap generator from Google Takeout `watch-history.json` — built for regions where official YouTube Recap is unavailable, or for anyone who wants deeper stats (Videos vs Shorts vs YouTube Music) without uploading their history to a server.
 
-**[Live Demo →](https://billowing-cloud-534f.mr-danij.workers.dev/)** · **[Visual Export Guide →](https://billowing-cloud-534f.mr-danij.workers.dev/guide.html)**
+**[Live Demo →](https://open-youtube-recap.mr-danij.workers.dev/)** · **[Visual Export Guide →](https://open-youtube-recap.mr-danij.workers.dev/guide.html)**
 
 ## Privacy First
 - **Your `watch-history.json` never leaves your device.** All parsing, filtering, and chart generation run 100% locally in your browser.
