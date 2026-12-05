@@ -726,6 +726,7 @@
         noShorts: 'No Shorts',
         plusShorts: '+ Shorts',
         noChannelData: 'No channel data',
+        top5TimeFoot: 'Top 5 creators = {pct}% of your watch time',
         // Slide 4 (Formats)
         s4Kicker: '04 / FORMATS & SHORTS',
         balanceShorts: 'Scroll Machine 📱',
@@ -734,6 +735,7 @@
         fmtVideo: 'Videos',
         fmtShorts: 'Shorts',
         fmtMusic: 'Music',
+        ofTime: 'of time',
         recordShortsTitle: '🔥 Record Shorts Marathon',
         noShortsMarathon: 'No long Shorts marathons detected',
         shortsInRow: '{count} Shorts in a row (~{mins} min) • {date} at {time}',
@@ -748,6 +750,8 @@
         // Slide 6 (Heatmap)
         s6Kicker: '06 / 365-DAY PULSE',
         s6Title: 'Your year in pixels',
+        hmLess: 'Less',
+        hmMore: 'More',
         peakHourLabel: 'Peak hour',
         maxStreakLabel: 'Max streak',
         recordDayLabel: '🔥 Busiest day:',
@@ -765,7 +769,8 @@
         dnaDesc: 'You watched {channels} unique channels across {days} active days.',
         // Slide 8 (All-Time Years Comparison)
         sYearsKicker: '08 / THROUGH THE YEARS',
-        sYearsTitle: 'Your YouTube timeline',
+        sYearsTitle: 'Total views per year',
+        sYearsChartSub: 'Videos, Shorts & Music plays per year',
         sYearsPeak: '🏆 Peak year',
         sYearsAllTime: '🎬 All-time plays',
         sYearsSince: 'Your YouTube journey since {year} ({count} yrs)',
@@ -829,6 +834,7 @@
         noShorts: 'Без Shorts',
         plusShorts: '+ Shorts',
         noChannelData: 'Немає даних про канали',
+        top5TimeFoot: 'Топ-5 авторів = {pct}% твого часу перегляду',
         // Slide 4 (Formats)
         s4Kicker: '04 / ФОРМАТИ ТА SHORTS',
         balanceShorts: 'Король скролу 📱',
@@ -837,6 +843,7 @@
         fmtVideo: 'Відео',
         fmtShorts: 'Shorts',
         fmtMusic: 'Музика',
+        ofTime: 'часу',
         recordShortsTitle: '🔥 Рекордний марафон Shorts',
         noShortsMarathon: 'Довгих марафонів Shorts не зафіксовано',
         shortsInRow: '{count} Shorts поспіль (~{mins} хв) • {date} о {time}',
@@ -851,6 +858,8 @@
         // Slide 6 (Heatmap)
         s6Kicker: '06 / КАЛЕНДАР РОКУ',
         s6Title: 'Твій рік у пікселях',
+        hmLess: 'Менше',
+        hmMore: 'Більше',
         peakHourLabel: 'Пікова година',
         maxStreakLabel: 'Макс. стрік',
         recordDayLabel: '🔥 Найактивніший день:',
@@ -868,7 +877,8 @@
         dnaDesc: 'Ти дивився {channels} різних каналів протягом {days} активних днів.',
         // Slide 8 (All-Time Years Comparison)
         sYearsKicker: '08 / ІСТОРІЯ ЗА РОКАМИ',
-        sYearsTitle: 'Як змінювалась активність',
+        sYearsTitle: 'Переглядів за кожен рік',
+        sYearsChartSub: 'Усього переглядів (відео, Shorts та музика)',
         sYearsPeak: '🏆 Піковий рік',
         sYearsAllTime: '🎬 За весь час',
         sYearsSince: 'Твоя історія на YouTube з {year} року ({count} р.)',
@@ -1748,20 +1758,28 @@
         `;
       }).join('');
 
+      const top5Mins = list.reduce((s, ch) => s + (ch.minutes || 0), 0);
+      const top5TimePct = Math.min(100, Math.round((top5Mins / Math.max(1, c.totalMinutes)) * 100));
+
       return `
-        <div class="anim-rise p-kicker" style="--d: 20ms">${t('s3Kicker')}</div>
-        <div class="anim-rise flex flex-wrap items-center justify-between gap-[1.8cqw] mt-[2.2cqw] no-export" style="--d: 50ms" data-interactive="true">
-          <div class="inline-flex rounded-full bg-black/25 p-[0.9cqw] gap-[0.8cqw]">
-            <button type="button" data-sort-authors="hours" class="px-[2.8cqw] py-[1.2cqw] rounded-full font-bold transition ${authorsSortMode === 'hours' ? 'bg-white text-[#0A46FF]' : 'text-white/80'}" style="font-size:2.8cqw;">${t('sortHours')}</button>
-            <button type="button" data-sort-authors="count" class="px-[2.8cqw] py-[1.2cqw] rounded-full font-bold transition ${authorsSortMode === 'count' ? 'bg-white text-[#0A46FF]' : 'text-white/80'}" style="font-size:2.8cqw;">${t('sortVideos')}</button>
+        <div>
+          <div class="anim-rise p-kicker" style="--d: 20ms">${t('s3Kicker')}</div>
+          <div class="anim-rise flex flex-wrap items-center justify-between gap-[1.8cqw] mt-[2.2cqw] no-export" style="--d: 50ms" data-interactive="true">
+            <div class="inline-flex rounded-full bg-black/25 p-[0.9cqw] gap-[0.8cqw]">
+              <button type="button" data-sort-authors="hours" class="px-[2.8cqw] py-[1.2cqw] rounded-full font-bold transition ${authorsSortMode === 'hours' ? 'bg-white text-[#0A46FF]' : 'text-white/80'}" style="font-size:2.8cqw;">${t('sortHours')}</button>
+              <button type="button" data-sort-authors="count" class="px-[2.8cqw] py-[1.2cqw] rounded-full font-bold transition ${authorsSortMode === 'count' ? 'bg-white text-[#0A46FF]' : 'text-white/80'}" style="font-size:2.8cqw;">${t('sortVideos')}</button>
+            </div>
+            <button type="button" id="toggle-shorts-authors-btn" class="px-[3cqw] py-[1.4cqw] rounded-full font-bold transition ${authorsExcludeShorts ? 'bg-[#C8FF2E] text-[#111]' : 'bg-black/25 text-white'}" style="font-size:2.8cqw;">
+              ${authorsExcludeShorts ? t('noShorts') : t('plusShorts')}
+            </button>
           </div>
-          <button type="button" id="toggle-shorts-authors-btn" class="px-[3cqw] py-[1.4cqw] rounded-full font-bold transition ${authorsExcludeShorts ? 'bg-[#C8FF2E] text-[#111]' : 'bg-black/25 text-white'}" style="font-size:2.8cqw;">
-            ${authorsExcludeShorts ? t('noShorts') : t('plusShorts')}
-          </button>
         </div>
-        <div class="my-auto space-y-[2.2cqw]">
+        <div class="my-auto space-y-[2.4cqw]">
           ${heroHtml}
-          <div class="space-y-[1.8cqw]">${restHtml}</div>
+          <div class="space-y-[2cqw]">${restHtml}</div>
+        </div>
+        <div class="anim-rise font-mono-ui font-bold bg-black/20 px-[3.4cqw] py-[2.2cqw] rounded-[3cqw]" style="font-size:2.6cqw;--d:420ms">
+          ✨ ${t('top5TimeFoot', { pct: top5TimePct })}
         </div>
       `;
     }
@@ -1953,7 +1971,7 @@
             <div class="anim-rise p-kicker text-[#FF2E63]" style="--d:30ms">${t('s4Kicker')}</div>
             <div class="my-auto space-y-[4.5cqw]">
               <div class="anim-rise p-h1" style="--d:90ms">
-                ${c.shortsPct >= 48 ? t('balanceShorts') : (c.musicPct >= 32 ? t('balanceMusic') : t('balanceLong'))}
+                ${shortsTimePct >= 40 ? t('balanceShorts') : (musicTimePct >= 35 ? t('balanceMusic') : t('balanceLong'))}
               </div>
 
               <div class="anim-rise space-y-[2.6cqw]" style="--d:160ms">
@@ -1967,17 +1985,17 @@
                   <div class="rounded-[3.5cqw] bg-white/8 border border-white/10 p-[3cqw]">
                     <div class="font-mono-ui font-bold text-[#38BDF8]" style="font-size:2.5cqw;">🎬 ${t('fmtVideo')}</div>
                     <div class="font-display font-black mt-[1cqw]" style="font-size:4.4cqw;">~${formatWatchHours(c.regularMinutes)}</div>
-                    <div class="font-mono-ui opacity-65 mt-[0.5cqw]" style="font-size:2.4cqw;">${c.regularPct}%</div>
+                    <div class="font-mono-ui opacity-65 mt-[0.5cqw]" style="font-size:2.3cqw;">${regTimePct}% ${t('ofTime')}</div>
                   </div>
                   <div class="rounded-[3.5cqw] bg-white/8 border border-[#FF0033]/40 p-[3cqw]">
                     <div class="font-mono-ui font-bold text-[#FF4D6D]" style="font-size:2.5cqw;">📱 ${t('fmtShorts')}</div>
                     <div class="font-display font-black mt-[1cqw]" style="font-size:4.4cqw;">~${formatWatchHours(c.shortsMinutes)}</div>
-                    <div class="font-mono-ui opacity-65 mt-[0.5cqw]" style="font-size:2.4cqw;">${c.shortsPct}%</div>
+                    <div class="font-mono-ui opacity-65 mt-[0.5cqw]" style="font-size:2.3cqw;">${shortsTimePct}% ${t('ofTime')}</div>
                   </div>
                   <div class="rounded-[3.5cqw] bg-white/8 border border-white/10 p-[3cqw]">
                     <div class="font-mono-ui font-bold text-[#FFB800]" style="font-size:2.5cqw;">🎵 ${t('fmtMusic')}</div>
                     <div class="font-display font-black mt-[1cqw]" style="font-size:4.4cqw;">~${formatWatchHours(c.musicMinutes)}</div>
-                    <div class="font-mono-ui opacity-65 mt-[0.5cqw]" style="font-size:2.4cqw;">${c.musicPct}%</div>
+                    <div class="font-mono-ui opacity-65 mt-[0.5cqw]" style="font-size:2.3cqw;">${musicTimePct}% ${t('ofTime')}</div>
                   </div>
                 </div>
               </div>
@@ -1999,31 +2017,30 @@
             <div class="drift-orb" style="width:65cqw;height:65cqw;bottom:-22cqw;right:-20cqw;background:#FF4D00;opacity:.2;filter:blur(28px);"></div>
           `,
           html: `
-            <div class="anim-rise p-kicker" style="--d:30ms">${t('s5Kicker')}</div>
-            <div class="anim-rise p-h2 mt-[1.4cqw]" style="--d:75ms">${t('s5Title')}</div>
-            <div class="my-auto space-y-[2.2cqw]">
-              <div class="grid grid-cols-2 gap-[2.2cqw]">
-                ${c.eras.map((e, i) => `
-                  <div class="anim-pop rounded-[3.8cqw] bg-[#16110A]/12 border border-[#16110A]/15 p-[3cqw] flex flex-col gap-[1.8cqw]" style="--d:${120 + i * 65}ms">
-                    <div class="font-mono-ui font-extrabold opacity-75" style="font-size:2.5cqw;">${seasonsLabels[i]}</div>
-                    ${e.top ? `
-                      <div class="flex items-center gap-[2cqw] min-w-0">
-                        ${renderChannelAvatarHtml(e.top, 'width:8.5cqw;height:8.5cqw;', 'font-size:2.6cqw;')}
-                        <div class="min-w-0">
-                          <div class="font-display font-extrabold truncate" style="font-size:3.2cqw;">${escapeHtml(e.top.name)}</div>
-                          <div class="font-mono-ui opacity-75" style="font-size:2.3cqw;">~${formatWatchHours(e.top.minutes)}</div>
-                        </div>
+            <div>
+              <div class="anim-rise p-kicker" style="--d:30ms">${t('s5Kicker')}</div>
+              <div class="anim-rise p-h2 mt-[1.4cqw]" style="--d:75ms">${t('s5Title')}</div>
+            </div>
+            <div class="my-auto grid grid-cols-2 gap-[2.4cqw]">
+              ${c.eras.map((e, i) => `
+                <div class="anim-pop rounded-[3.8cqw] bg-[#16110A]/12 border border-[#16110A]/15 p-[3.4cqw] flex flex-col gap-[2cqw]" style="--d:${120 + i * 65}ms">
+                  <div class="font-mono-ui font-extrabold opacity-75" style="font-size:2.6cqw;">${seasonsLabels[i]}</div>
+                  ${e.top ? `
+                    <div class="flex items-center gap-[2.2cqw] min-w-0">
+                      ${renderChannelAvatarHtml(e.top, 'width:9.2cqw;height:9.2cqw;', 'font-size:2.8cqw;')}
+                      <div class="min-w-0">
+                        <div class="font-display font-extrabold truncate" style="font-size:3.3cqw;">${escapeHtml(e.top.name)}</div>
+                        <div class="font-mono-ui opacity-75" style="font-size:2.4cqw;">~${formatWatchHours(e.top.minutes)}</div>
                       </div>
-                    ` : `<div class="font-mono-ui opacity-55" style="font-size:2.8cqw;">—</div>`}
-                  </div>
-                `).join('')}
-              </div>
-
-              <div class="anim-rise rounded-[3.8cqw] bg-[#16110A] text-[#FFF8E7] p-[3.4cqw] space-y-[1.2cqw]" style="--d:360ms">
-                <div class="font-mono-ui font-bold text-[#FFB800]" style="font-size:2.4cqw;">${t('mostRewatched')} · ${c.topVideoViews} ${pluralizeTimes(c.topVideoViews)}</div>
-                <div class="font-bold line-clamp-2" style="font-size:3.5cqw;line-height:1.25;">«${escapeHtml(c.topVideoTitle)}»</div>
-                ${c.topMusicArtist ? `<div class="pt-[1.2cqw] border-t border-white/15 font-mono-ui opacity-85 truncate" style="font-size:2.5cqw;">${t('topMusicArtist')}: <b>${escapeHtml(c.topMusicArtist.name)}</b> (${c.topMusicArtist.count.toLocaleString(c.loc)} ${t('playsShort')})</div>` : ''}
-              </div>
+                    </div>
+                  ` : `<div class="font-mono-ui opacity-55" style="font-size:2.8cqw;">—</div>`}
+                </div>
+              `).join('')}
+            </div>
+            <div class="anim-rise rounded-[3.8cqw] bg-[#16110A] text-[#FFF8E7] p-[3.6cqw] space-y-[1.2cqw]" style="--d:360ms">
+              <div class="font-mono-ui font-bold text-[#FFB800]" style="font-size:2.4cqw;">${t('mostRewatched')} · ${c.topVideoViews} ${pluralizeTimes(c.topVideoViews)}</div>
+              <div class="font-bold line-clamp-2" style="font-size:3.5cqw;line-height:1.25;">«${escapeHtml(c.topVideoTitle)}»</div>
+              ${c.topMusicArtist ? `<div class="pt-[1.2cqw] border-t border-white/15 font-mono-ui opacity-85 truncate" style="font-size:2.5cqw;">${t('topMusicArtist')}: <b>${escapeHtml(c.topMusicArtist.name)}</b> (${c.topMusicArtist.count.toLocaleString(c.loc)} ${t('playsShort')})</div>` : ''}
             </div>
           `
         },
@@ -2038,9 +2055,18 @@
           html: `
             <div class="anim-rise p-kicker text-[#5FFFD2]" style="--d:30ms">${t('s6Kicker')}</div>
             <div class="anim-rise p-h2 mt-[1cqw]" style="--d:75ms">${t('s6Title')}</div>
-            <div class="my-auto space-y-[3.2cqw]">
-              <div class="anim-rise rounded-[4cqw] bg-black/25 border border-white/10 p-[3.2cqw]" style="--d:130ms">
+            <div class="my-auto space-y-[3cqw]">
+              <div class="anim-rise rounded-[4cqw] bg-black/25 border border-white/10 p-[3.2cqw] space-y-[2.4cqw]" style="--d:130ms">
                 <div class="hm-grid">${buildHeatmapHtml()}</div>
+                <div class="flex items-center justify-end gap-[1.4cqw] font-mono-ui opacity-80" style="font-size:2.1cqw;">
+                  <span>${t('hmLess')}</span>
+                  <span style="display:inline-block;width:2.6cqw;height:2.6cqw;border-radius:0.6cqw;background:rgba(255,255,255,0.1);"></span>
+                  <span style="display:inline-block;width:2.6cqw;height:2.6cqw;border-radius:0.6cqw;background:rgba(95,255,210,0.28);"></span>
+                  <span style="display:inline-block;width:2.6cqw;height:2.6cqw;border-radius:0.6cqw;background:rgba(95,255,210,0.55);"></span>
+                  <span style="display:inline-block;width:2.6cqw;height:2.6cqw;border-radius:0.6cqw;background:#5FFFD2;"></span>
+                  <span style="display:inline-block;width:2.6cqw;height:2.6cqw;border-radius:0.6cqw;background:#C8FF2E;"></span>
+                  <span>${t('hmMore')}</span>
+                </div>
               </div>
               <div class="anim-rise grid grid-cols-2 gap-[2.4cqw]" style="--d:220ms">
                 <div class="rounded-[3.5cqw] bg-white/10 p-[3.2cqw]">
@@ -2078,7 +2104,7 @@
                 `).join('')}
               </div>
 
-              <div class="space-y-[2.6cqw]">
+              <div class="space-y-[2.8cqw]">
                 ${c.dnaLetters.map((d, i) => `
                   <div class="anim-rise space-y-[0.9cqw]" style="--d:${240 + i * 60}ms">
                     <div class="flex justify-between items-baseline font-mono-ui" style="font-size:2.4cqw;">
@@ -2093,10 +2119,9 @@
                   </div>
                 `).join('')}
               </div>
-
-              <div class="anim-rise p-sub opacity-90" style="--d:460ms">
-                ${t('dnaDesc', { channels: c.uniqueChannels.toLocaleString(c.loc), days: c.activeDays })}
-              </div>
+            </div>
+            <div class="anim-rise bg-black/25 rounded-[3.2cqw] px-[3.6cqw] py-[2.6cqw] font-mono-ui font-bold opacity-95" style="font-size:2.7cqw;--d:460ms">
+              🌐 ${t('dnaDesc', { channels: c.uniqueChannels.toLocaleString(c.loc), days: c.activeDays })}
             </div>
           `
         },
@@ -2129,8 +2154,11 @@
             }).join('');
 
             return `
-              <div class="anim-rise p-kicker text-[#38BDF8]" style="--d:30ms">${t('sYearsKicker')}</div>
-              <div class="anim-rise p-h2 mt-[1cqw]" style="--d:75ms">${t('sYearsTitle')}</div>
+              <div>
+                <div class="anim-rise p-kicker text-[#38BDF8]" style="--d:30ms">${t('sYearsKicker')}</div>
+                <div class="anim-rise p-h2 mt-[1cqw]" style="--d:75ms">${t('sYearsTitle')}</div>
+                <div class="anim-rise font-mono-ui opacity-70 mt-[0.8cqw]" style="font-size:2.4cqw;--d:100ms">${t('sYearsChartSub')}</div>
+              </div>
               <div class="my-auto space-y-[3.2cqw]">
                 <div class="anim-rise rounded-[4cqw] bg-white/8 border border-white/10 px-[3.5cqw] pt-[4cqw] pb-[3cqw]" style="--d:120ms">
                   <div class="flex items-end gap-[2.2cqw]" style="height:44cqw;">
@@ -2142,17 +2170,17 @@
                   <div class="rounded-[3.5cqw] bg-white/10 p-[3.2cqw]">
                     <div class="font-mono-ui opacity-75" style="font-size:2.4cqw;">${t('sYearsPeak')}</div>
                     <div class="font-display font-black text-[#C8FF2E] mt-[0.6cqw]" style="font-size:6.2cqw;">${c.peakYearObj ? c.peakYearObj.yr : '—'}</div>
-                    <div class="font-mono-ui opacity-75" style="font-size:2.3cqw;">${c.peakYearObj ? c.peakYearObj.count.toLocaleString(c.loc) : ''}</div>
+                    <div class="font-mono-ui opacity-75" style="font-size:2.3cqw;">${c.peakYearObj ? `${c.peakYearObj.count.toLocaleString(c.loc)} ${t('playsShort')}` : ''}</div>
                   </div>
                   <div class="rounded-[3.5cqw] bg-white/10 p-[3.2cqw]">
                     <div class="font-mono-ui opacity-75" style="font-size:2.4cqw;">${t('sYearsAllTime')}</div>
                     <div class="font-display font-black text-[#38BDF8] mt-[0.6cqw]" style="font-size:6.2cqw;">${fmtShort(c.allTimeTotalPlays)}</div>
-                    <div class="font-mono-ui opacity-75" style="font-size:2.3cqw;">${c.allTimeTotalPlays.toLocaleString(c.loc)}</div>
+                    <div class="font-mono-ui opacity-75" style="font-size:2.3cqw;">${c.allTimeTotalPlays.toLocaleString(c.loc)} ${t('playsShort')}</div>
                   </div>
                 </div>
               </div>
-              <div class="anim-rise p-mono opacity-70" style="--d:320ms">
-                ${t('sYearsSince', { year: c.firstHistoryYear, count: c.allYearsCount })}
+              <div class="anim-rise p-mono opacity-75 bg-black/25 px-[3.4cqw] py-[2.2cqw] rounded-[3cqw]" style="--d:320ms">
+                📅 ${t('sYearsSince', { year: c.firstHistoryYear, count: c.allYearsCount })}
               </div>
             `;
           })()
