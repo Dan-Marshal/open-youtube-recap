@@ -11,7 +11,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet"
+  <link rel="stylesheet" crossorigin="anonymous"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Unbounded:wght@600;800;900&display=swap" />
   <style>
     :root {
@@ -590,7 +590,11 @@
         </div>
         <div class="chrome-btns">
           <button id="autoplay-btn" type="button" class="chrome-btn" title="Pause / Autoplay">⏸</button>
-          <button id="download-btn" type="button" class="chrome-btn" title="Save / Share PNG">📸</button>
+          <button id="download-btn" type="button" class="chrome-btn" title="Save / Share PNG" aria-label="Save PNG">
+            <svg style="width:4.4cqw;height:4.4cqw;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" />
+            </svg>
+          </button>
           <button id="reset-btn" type="button" class="chrome-btn" title="Upload another file">✕</button>
         </div>
       </div>
@@ -757,7 +761,7 @@
         s8TotalViews: 'TOTAL PLAYS',
         s8Streak: 'MAX STREAK',
         s8Dna: 'DNA CODE',
-        s8SaveBtn: '📸 Save / Share Poster',
+        s8SaveBtn: 'Save / Share Poster',
         s8Saving: 'Saving...'
       },
       uk: {
@@ -854,7 +858,7 @@
         s8TotalViews: 'ПЕРЕГЛЯДІВ',
         s8Streak: 'МАКС. СТРІК',
         s8Dna: 'ДНК-КОД',
-        s8SaveBtn: '📸 Зберегти / Поділитися',
+        s8SaveBtn: 'Зберегти / Поділитися',
         s8Saving: 'Збереження...'
       }
     };
@@ -1800,9 +1804,12 @@
         <div class="space-y-[2.6cqw] no-export" data-interactive="true">
           <div class="flex items-center justify-center gap-[3.5cqw]">${swatches}</div>
           <button type="button" id="poster-save-btn"
-            class="w-full py-[3.2cqw] rounded-full font-display font-extrabold shadow-xl transition active:scale-95"
+            class="w-full py-[3.2cqw] rounded-full font-display font-extrabold shadow-xl transition active:scale-95 inline-flex items-center justify-center gap-[2cqw]"
             style="font-size:3.6cqw;background:${isLight ? '#121110' : '#FFFFFF'};color:${isLight ? '#FFFFFF' : '#121110'};">
-            ${t('s8SaveBtn')}
+            <svg style="width:4.2cqw;height:4.2cqw;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" />
+            </svg>
+            <span>${t('s8SaveBtn')}</span>
           </button>
         </div>
         <div class="hidden exporting-show text-center font-mono-ui opacity-65" style="font-size:2.3cqw;">open-youtube-recap</div>
@@ -2308,21 +2315,40 @@
         const pixelRatio = window.innerWidth < 640 ? 2 : 2.5;
 
         if (hasHti) {
+          const htiOpts = {
+            pixelRatio,
+            cacheBust: true,
+            filter: (node) => !(node && node.classList && node.classList.contains('no-export'))
+          };
           try {
-            // Safari warm-up + clean native browser rendering (no clipped text, real blur)
-            blob = await window.htmlToImage.toBlob(storyStage, {
-              pixelRatio,
-              cacheBust: true,
-              filter: (node) => !(node && node.classList && node.classList.contains('no-export'))
-            });
+            blob = await window.htmlToImage.toBlob(storyStage, htiOpts);
           } catch (_) {
-            blob = null;
+            try {
+              blob = await window.htmlToImage.toBlob(storyStage, { ...htiOpts, skipFonts: true });
+            } catch (__) {
+              blob = null;
+            }
           }
         }
 
         if (!blob && hasH2c) {
-          const canvas = await html2canvas(storyStage, { scale: pixelRatio, backgroundColor: null, useCORS: true });
-          blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          const patchedEls = [];
+          storyStage.querySelectorAll('.truncate').forEach(el => {
+            patchedEls.push([el, el.style.overflow, el.style.textOverflow, el.style.lineHeight]);
+            el.style.overflow = 'visible';
+            el.style.textOverflow = 'clip';
+            el.style.lineHeight = '1.4';
+          });
+          try {
+            const canvas = await html2canvas(storyStage, { scale: pixelRatio, backgroundColor: null, useCORS: true });
+            blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          } finally {
+            patchedEls.forEach(([el, ov, to, lh]) => {
+              el.style.overflow = ov;
+              el.style.textOverflow = to;
+              el.style.lineHeight = lh;
+            });
+          }
         }
 
         if (!blob) throw new Error('Empty export blob');
