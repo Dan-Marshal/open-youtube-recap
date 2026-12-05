@@ -442,6 +442,15 @@
       line-height: 1.35 !important;
       padding-bottom: 0.15em !important;
     }
+
+    .authors-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+    .authors-scroll::-webkit-scrollbar { width: 3px; }
+    .authors-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.32); border-radius: 99px; }
   </style>
 </head>
 
@@ -719,14 +728,14 @@
         s2Sub: 'Tap your #1 most-watched creator:',
         s2Right: 'Spot on! 🎯 You know yourself well.',
         s2Wrong: 'Plot twist! It was actually {name} 👀',
-        // Slide 3 (Top 5)
-        s3Kicker: '03 / TOP 5 CREATORS',
+        // Slide 3 (Top 20)
+        s3Kicker: '03 / TOP 20 CREATORS',
         sortHours: '⏱ Hours',
         sortVideos: '🎬 Videos',
         noShorts: 'No Shorts',
         plusShorts: '+ Shorts',
         noChannelData: 'No channel data',
-        top5TimeFoot: 'Top 5 creators = {pct}% of your watch time',
+        top5TimeFoot: 'Top 20 creators = {pct}% of watch time • scroll ↓',
         // Slide 4 (Formats)
         s4Kicker: '04 / FORMATS & SHORTS',
         balanceShorts: 'Scroll Machine 📱',
@@ -827,14 +836,14 @@
         s2Sub: 'Вгадай свій #1 канал за переглядами:',
         s2Right: 'У яблучко! 🎯 Ти себе добре знаєш.',
         s2Wrong: 'Сюрприз! Насправді це {name} 👀',
-        // Slide 3 (Top 5)
-        s3Kicker: '03 / ТОП-5 АВТОРІВ',
+        // Slide 3 (Top 20)
+        s3Kicker: '03 / ТОП-20 АВТОРІВ',
         sortHours: '⏱ Години',
         sortVideos: '🎬 Відео',
         noShorts: 'Без Shorts',
         plusShorts: '+ Shorts',
         noChannelData: 'Немає даних про канали',
-        top5TimeFoot: 'Топ-5 авторів = {pct}% твого часу перегляду',
+        top5TimeFoot: 'Топ-20 авторів = {pct}% часу • гортай ↓',
         // Slide 4 (Formats)
         s4Kicker: '04 / ФОРМАТИ ТА SHORTS',
         balanceShorts: 'Король скролу 📱',
@@ -1128,7 +1137,7 @@
       try {
         const store = loadStoredAvatarCache();
         store[key] = { src, ts: Date.now() };
-        const entries = Object.entries(store).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 45);
+        const entries = Object.entries(store).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 80);
         localStorage.setItem(AVATAR_CACHE_STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
       } catch (_) { }
     }
@@ -1533,10 +1542,10 @@
 
       const allChannels = Object.values(channelStats);
       const regChannels = Object.values(regularChannelStats);
-      const topAllHours = [...allChannels].sort((a, b) => (b.minutes - a.minutes) || (b.count - a.count)).slice(0, 5);
-      const topAllCount = [...allChannels].sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes)).slice(0, 5);
-      const topRegHours = (regChannels.length ? [...regChannels] : [...allChannels]).sort((a, b) => (b.minutes - a.minutes) || (b.count - a.count)).slice(0, 5);
-      const topRegCount = (regChannels.length ? [...regChannels] : [...allChannels]).sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes)).slice(0, 5);
+      const topAllHours = [...allChannels].sort((a, b) => (b.minutes - a.minutes) || (b.count - a.count)).slice(0, 20);
+      const topAllCount = [...allChannels].sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes)).slice(0, 20);
+      const topRegHours = (regChannels.length ? [...regChannels] : [...allChannels]).sort((a, b) => (b.minutes - a.minutes) || (b.count - a.count)).slice(0, 20);
+      const topRegCount = (regChannels.length ? [...regChannels] : [...allChannels]).sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes)).slice(0, 20);
       const topMusicArtist = Object.values(musicChannelStats).sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes))[0] || null;
 
       // Seasonal Eras (top regular creator per quarter)
@@ -1589,7 +1598,7 @@
       const musicTimeShare = Math.round((musicMinutes / Math.max(1, totalMinutes)) * 100);
       const videoTimeShare = 100 - musicTimeShare;
 
-      const top5Share = Math.round((topAllCount.reduce((s, c) => s + c.count, 0) / items.length) * 100);
+      const top5Share = Math.round((topAllCount.slice(0, 5).reduce((s, c) => s + c.count, 0) / items.length) * 100);
       const explorerShare = 100 - top5Share;
 
       const isNight = nightPct >= 34;
@@ -1744,15 +1753,15 @@
         const pct = Math.max(16, Math.round((cur / maxVal) * 100));
         const primary = authorsSortMode === 'hours' ? `~${formatWatchHours(ch.minutes)}` : `${ch.count.toLocaleString(c.loc)}`;
         return `
-          <div class="anim-rise relative overflow-hidden rounded-[3.2cqw] bg-black/20 px-[3.2cqw] py-[2.2cqw]" style="--d: ${160 + i * 65}ms">
-            <div class="bar-grow-x absolute inset-y-0 left-0 bg-white/15 pointer-events-none" style="width:${pct}%;--d:${210 + i * 65}ms"></div>
+          <div class="anim-rise relative overflow-hidden rounded-[3.2cqw] bg-black/20 px-[3.2cqw] py-[2.2cqw]" style="--d: ${Math.min(480, 140 + i * 35)}ms">
+            <div class="bar-grow-x absolute inset-y-0 left-0 bg-white/15 pointer-events-none" style="width:${pct}%;--d:${Math.min(540, 180 + i * 35)}ms"></div>
             <div class="relative z-10 flex items-center justify-between gap-[2.5cqw]">
-              <div class="flex items-center gap-[2.6cqw] min-w-0 flex-1">
-                <span class="font-display font-black opacity-75" style="font-size:3.8cqw;width:5.5cqw;">#${i + 2}</span>
-                ${renderChannelAvatarHtml(ch, 'width:8.5cqw;height:8.5cqw;', 'font-size:2.7cqw;')}
-                <span class="font-bold truncate" style="font-size:3.7cqw;">${escapeHtml(ch.name)}</span>
+              <div class="flex items-center gap-[2.4cqw] min-w-0 flex-1">
+                <span class="font-display font-black opacity-75 shrink-0" style="font-size:3.5cqw;width:7.2cqw;">#${i + 2}</span>
+                ${renderChannelAvatarHtml(ch, 'width:8.2cqw;height:8.2cqw;', 'font-size:2.6cqw;')}
+                <span class="font-bold truncate" style="font-size:3.6cqw;">${escapeHtml(ch.name)}</span>
               </div>
-              <span class="font-mono-ui font-extrabold bg-white/20 px-[2.4cqw] py-[0.8cqw] rounded-full shrink-0" style="font-size:2.7cqw;">${primary}</span>
+              <span class="font-mono-ui font-extrabold bg-white/20 px-[2.4cqw] py-[0.8cqw] rounded-full shrink-0" style="font-size:2.6cqw;">${primary}</span>
             </div>
           </div>
         `;
@@ -1774,9 +1783,9 @@
             </button>
           </div>
         </div>
-        <div class="my-auto space-y-[2.4cqw]">
+        <div class="flex-1 min-h-0 flex flex-col gap-[2.2cqw] my-[2.4cqw]">
           ${heroHtml}
-          <div class="space-y-[2cqw]">${restHtml}</div>
+          <div class="authors-scroll flex-1 min-h-0 overflow-y-auto space-y-[1.8cqw] pr-[1cqw]" data-interactive="true">${restHtml}</div>
         </div>
         <div class="anim-rise font-mono-ui font-bold bg-black/20 px-[3.4cqw] py-[2.2cqw] rounded-[3cqw]" style="font-size:2.6cqw;--d:420ms">
           ✨ ${t('top5TimeFoot', { pct: top5TimePct })}
