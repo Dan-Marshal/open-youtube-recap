@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#09090b" />
   <title>Open YouTube Recap 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -427,6 +428,11 @@
     }
     .exporting-png .no-export { display: none !important; }
     .exporting-png .spin-ring { animation: none !important; }
+    .exporting-png .truncate {
+      overflow: visible !important;
+      line-height: 1.35 !important;
+      padding-bottom: 0.15em !important;
+    }
   </style>
 </head>
 
@@ -2259,9 +2265,12 @@
       else if (e.key === ' ') { e.preventDefault(); isAutoplayPaused = !isAutoplayPaused; updateAutoplayBtn(); }
     });
 
-    // Export / Native Share PNG
+    // Export / Native Share PNG (html-to-image primary -> html2canvas fallback)
     async function exportCurrentSlide(triggerBtn = downloadBtn) {
-      if (typeof html2canvas !== 'function') { alert(t('errExportLib')); return; }
+      const hasHti = typeof window.htmlToImage !== 'undefined' && typeof window.htmlToImage.toBlob === 'function';
+      const hasH2c = typeof html2canvas === 'function';
+      if (!hasHti && !hasH2c) { alert(t('errExportLib')); return; }
+
       const wasPaused = isAutoplayPaused;
       isAutoplayPaused = true;
       flushCountUps();
@@ -2271,22 +2280,50 @@
       if (triggerBtn.id === 'poster-save-btn') triggerBtn.textContent = t('s8Saving');
 
       try {
-        const canvas = await html2canvas(storyStage, { scale: window.innerWidth < 640 ? 2 : 2.5, backgroundColor: null, useCORS: true });
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        let blob = null;
+        const pixelRatio = window.innerWidth < 640 ? 2 : 2.5;
+
+        if (hasHti) {
+          try {
+            // Safari warm-up + clean native browser rendering (no clipped text, real blur)
+            blob = await window.htmlToImage.toBlob(storyStage, {
+              pixelRatio,
+              cacheBust: true,
+              filter: (node) => !(node && node.classList && node.classList.contains('no-export'))
+            });
+          } catch (_) {
+            blob = null;
+          }
+        }
+
+        if (!blob && hasH2c) {
+          const canvas = await html2canvas(storyStage, { scale: pixelRatio, backgroundColor: null, useCORS: true });
+          blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        }
+
+        if (!blob) throw new Error('Empty export blob');
+
         const fileName = `open-youtube-recap-${currentSlide + 1}.png`;
-        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        if (isMobile && blob && navigator.share && navigator.canShare) {
+        if (isMobile && navigator.share && navigator.canShare) {
           const file = new File([blob], fileName, { type: 'image/png' });
           if (navigator.canShare({ files: [file] })) {
             try { await navigator.share({ files: [file], title: 'Open YouTube Recap' }); return; }
             catch (err) { if (err && err.name === 'AbortError') return; }
           }
         }
+
+        const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.download = fileName;
-        link.href = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+        link.href = url;
         link.click();
-        if (blob) setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
       } catch (_) {
         alert(t('errExportFailed'));
       } finally {
