@@ -1788,20 +1788,6 @@
         }
         out += `<div><div class="hm-month-label">${monthsShort[m]}</div><div class="hm-days">${cells}</div></div>`;
       }
-      // Add lightweight past years so the "Through the Years" slide shines in demo mode too
-      const demoPast = [[yr - 4, 210], [yr - 3, 340], [yr - 2, 480], [yr - 1, 560]];
-      for (const [py, cnt] of demoPast) {
-        const pBase = new Date(py, 5, 15, 14, 0, 0).getTime();
-        for (let k = 0; k < cnt; k++) {
-          out.push({
-            header: 'YouTube',
-            title: `Watched Archive Video #${k}`,
-            titleUrl: `https://www.youtube.com/watch?v=past_${py}_${k}`,
-            subtitles: [{ name: demoChannels[k % demoChannels.length].name, url: demoChannels[k % demoChannels.length].url }],
-            time: new Date(pBase + k * 3600000).toISOString()
-          });
-        }
-      }
       return out;
     }
 
